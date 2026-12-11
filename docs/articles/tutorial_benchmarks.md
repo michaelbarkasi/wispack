@@ -1491,9 +1491,12 @@ a hundred cores, leading to the ten-fold increase in computation time.
     model_attractor_simulation_wisp function has changed since it was
     introduced in v2.0 only to pass the LRO_cost setting through to
     wisp. Its default, “none”, skips the LRO grid search, which v2.0 did
-    not have. Although the wisp function itself has changed, the results
-    of this code chunk are still extremely close to the original compile
-    of this tutorial using v2.0.
+    not have. Because the wisp function itself has changed, the results
+    of this code chunk differ from the original compile of this tutorial
+    using v2.0 (they changed once, at v2.4, and have been the same
+    since). The estimates are close: the rate and random effects all
+    moved by 0.11 or less. The FSE p-values moved more (e.g., from 0.13
+    to 0.45 for Tac2), but none falls below 0.05 in either compile.
 
 [^3]: This code chunk was last run on July 3, 2026. Any updates to
     DESeq2 after this date may impact any subsequent reruns of the

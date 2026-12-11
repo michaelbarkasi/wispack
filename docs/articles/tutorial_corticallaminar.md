@@ -65,8 +65,16 @@ removed from the analysis, as it contains very few cells.
 ## Model setup
 
 Wispack contains a csv file with the results of this coordinate
-transformation applied to the raw data. Let’s set up a wisp model for
-it.
+transformation applied to the raw data. This file was made in June 2025
+with an earlier version of the transform, and the tutorials read it as
+is rather than rerunning the preprocessing. Since then, v2.7.0 changed
+how cortical_coordinate_transform flattens the laminar curve and sets
+layer boundaries (see the [release
+notes](https://michaelbarkasi.github.io/wispack/articles/release_notes.md)),
+so running the current function on the raw data would place some cells
+in slightly different laminar bins. The layer boundaries used below come
+from the CCFv3 registration, not from cortical_coordinate_transform.
+Let’s set up a wisp model for it.
 
 ### Data format
 

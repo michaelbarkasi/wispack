@@ -160,8 +160,15 @@ contains very few cells.</p>
 Model setup
 </h2>
 <p>Wispack contains a csv file with the results of this coordinate
-transformation applied to the raw data. Let’s set up a wisp model for
-it.</p>
+transformation applied to the raw data. This file was made in June 2025
+with an earlier version of the transform, and the tutorials read it as
+is rather than rerunning the preprocessing. Since then, v2.7.0 changed
+how <span class="function">cortical_coordinate_transform</span> flattens
+the laminar curve and sets layer boundaries (see the <a href="release_notes.html">release notes</a>), so running the current
+function on the raw data would place some cells in slightly different
+laminar bins. The layer boundaries used below come from the CCFv3
+registration, not from <span class="function">cortical_coordinate_transform</span>. Let’s set up a
+wisp model for it.</p>
 <h3>
 Data format
 </h3>

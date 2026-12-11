@@ -17,9 +17,14 @@ described in [the
 tutorial](https://michaelbarkasi.github.io/wispack/articles/tutorial_corticallaminar.md)
 on modeling the cortical-laminar axis (see also [this
 preprint](https://doi.org/10.1101/2025.06.11.659209) or the published
-[paper](https://doi.org/10.1093/nar/gkag466)). As with all data
-appropriate for wispack, and in line with well-known modeling functions
-in R (e.g.,
+[paper](https://doi.org/10.1093/nar/gkag466)). This preprocessing was
+done in October 2025 with an earlier version of the transform and is not
+rerun here; v2.7.0 changed how cortical_coordinate_transform flattens
+the laminar curve and sets layer boundaries (see the [release
+notes](https://michaelbarkasi.github.io/wispack/articles/release_notes.md)),
+so running the current function on the raw data would place some cells
+in slightly different laminar bins. As with all data appropriate for
+wispack, and in line with well-known modeling functions in R (e.g.,
 [lme4::lmer](https://cran.r-project.org/web/packages/lme4/index.html)
 and
 [stats::lm](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html)),

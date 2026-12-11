@@ -443,9 +443,15 @@ the function.<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-
 code chunk was run live on the last compile for this tutorial, using
 v2.7.0 of wispack, the &lt;span class="function"&gt;model_attractor_simulation_wisp&lt;/span&gt; function has
 changed since it was introduced in v2.0 only to pass the &lt;span class="code_variable"&gt;LRO_cost&lt;/span&gt; setting through to &lt;span class="function"&gt;wisp&lt;/span&gt;. Its default, &lt;span class="code_variable"&gt;“none”&lt;/span&gt;, skips the LRO grid search, which
-v2.0 did not have. Although the &lt;span class="function"&gt;wisp&lt;/span&gt;
-function itself has changed, the results of this code chunk are still
-extremely close to the original compile of this tutorial using v2.0.&lt;/p&gt;'><sup>2</sup></a></p>
+v2.0 did not have. Because the &lt;span class="function"&gt;wisp&lt;/span&gt;
+function itself has changed, the results of this code chunk differ from
+the original compile of this tutorial using v2.0 (they changed once, at
+v2.4, and have been the same since). The estimates are close: the rate
+and random effects all moved by &lt;span class="math inline"&gt;0.11&lt;/span&gt; or
+less. The FSE &lt;span class="math inline"&gt;p&lt;/span&gt;-values moved more
+(e.g., from &lt;span class="math inline"&gt;0.13&lt;/span&gt; to &lt;span class="math inline"&gt;0.45&lt;/span&gt; for &lt;span class="gene"&gt;Tac2&lt;/span&gt;), but
+none falls below &lt;span class="math inline"&gt;0.05&lt;/span&gt; in either
+compile.&lt;/p&gt;'><sup>2</sup></a></p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wisp_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/model_attractor_simulation_wisp.html">model_attractor_simulation_wisp</a></span><span class="op">(</span></span>
 <span>    sim      <span class="op">=</span> <span class="va">test_sim</span>,</span>

@@ -139,8 +139,11 @@ rate-count plot below (at least, when compared to the same plot in the
 RORB tutorial), this has a big effect on the CI and parameter estimates.
 This is the same fit used in the <a href="tutorial_stats.html">stats
 tutorial</a>; we’ll also grab the layer-boundary points from the <a href="https://doi.org/10.1016/j.cell.2020.04.007" class="external-link">CCFv3</a> registration
-here, for use below in the rate-count plots (fitting takes a few
-minutes, owing to the bootstraps):</p>
+here, for use below in the rate-count plots. (As noted in the RORB
+tutorial, the demo data were put into laminar coordinates in June 2025
+with an earlier version of the coordinate transform, and are not
+reprocessed here.) Fitting takes a few minutes, owing to the
+bootstraps:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set random seed for reproducibility</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>

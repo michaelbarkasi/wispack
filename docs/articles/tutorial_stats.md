@@ -73,8 +73,10 @@ matches the example from the RORB
 [tutorial](https://michaelbarkasi.github.io/wispack/articles/tutorial_corticallaminar.md),
 except that in addition to the default thousand-step MCMC walk with a
 hundred-step burn-in, it also performs a thousand bootstrap resamples.
-Let’s fit this model (this takes a few minutes, owing to the
-bootstraps):
+(As noted in that tutorial, the demo data were put into laminar
+coordinates in June 2025 with an earlier version of the coordinate
+transform, and are not reprocessed here.) Let’s fit this model (this
+takes a few minutes, owing to the bootstraps):
 
 ``` r
 
