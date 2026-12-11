@@ -925,6 +925,35 @@ coordinate_transform <- function(
     
   }
 
+# Helper function for estimating layer boundaries (internal; used by coordinate_binning)
+#  For each name in layer_names, the boundary is the floor (lowest y bin) of that layer, found separately in the
+#  left and right hemispheres and then averaged over them, rounded to a whole bin (R rounds .5 to even). Only cells
+#  labelled "left" or "right" count. A hemisphere with no cells of the layer is left out of the average, so a layer
+#  present in one hemisphere gets that hemisphere's floor, and a layer present in neither gets NA.
+.layer_boundary_bins <- function(
+    y_bins,        # y bin of each cell
+    layer,         # layer label of each cell
+    hemisphere,    # hemisphere label of each cell ("left", "right", or anything else, e.g. "notROI", to ignore)
+    layer_names    # layers for which to return a boundary, in order
+  ) {
+
+    layer      <- as.character(layer)
+    hemisphere <- as.character(hemisphere)
+
+    hemisphere_floor <- function(layer_name, hemisphere_name) {
+      bins <- y_bins[layer %in% layer_name & hemisphere %in% hemisphere_name]
+      bins <- bins[!is.na(bins)]
+      if (length(bins) == 0) NA_real_ else as.numeric(min(bins))
+    }
+
+    vapply(layer_names, function(layer_name) {
+      floors <- c(hemisphere_floor(layer_name, "left"), hemisphere_floor(layer_name, "right"))
+      floors <- floors[!is.na(floors)]
+      if (length(floors) == 0) NA_real_ else round(mean(floors), 0)
+    }, numeric(1), USE.NAMES = FALSE)
+
+  }
+
 # Define helper function for binning coordinates and smoothing edges
 coordinate_binning <- function(
     mouse_num,
@@ -1115,17 +1144,15 @@ coordinate_binning <- function(
     
     # Estimate layer boundaries
     if (verbose) .snk_report_progress("Estimating layer boundaries")
-    layer_boundary_bins <- rep(0, length(layer_names))
-    for (lb_num in seq_along(layer_names)) {
-      # "layer boundary" will mean the floor of the named layer; the floor of L6b is zero, by definition.
-      if (any(as.character(df$layer) == layer_names[lb_num])) {
-        minL <- min(df[mask_left & as.character(df$layer) == layer_names[lb_num],"y_bins"], na.rm = TRUE)
-        minR <- min(df[mask_right & as.character(df$layer) == layer_names[lb_num],"y_bins"], na.rm = TRUE)
-        layer_boundary_bins[lb_num] <- round(mean(minL,minR),0)
-      } else {
-        layer_boundary_bins[lb_num] <- NA
-      }
-    }
+    # "layer boundary" will mean the floor of the named layer, averaged over the two hemispheres;
+    # the floor of L6b is zero, by definition.
+    mouse_rows <- which(mask)
+    layer_boundary_bins <- .layer_boundary_bins(
+      y_bins      = df$y_bins[mouse_rows],
+      layer       = df$layer[mouse_rows],
+      hemisphere  = df$hemisphere[mouse_rows],
+      layer_names = layer_names
+    )
     # Set boundary for L6b as zero
     layer_boundary_bins[length(layer_names)] <- 0
     
@@ -1145,7 +1172,7 @@ coordinate_binning <- function(
 #' @param nat_right Logical, setting used based on manual visual checks to ensure consistent orientation, causes angle and coordinate sign flips in layer leveling (default is FALSE)
 #' @param leveling_layer Character string, the layer to use when leveling tissue patch in coordinate transformation (default is)
 #' @param verbose Logical, whether to print progress messages (default is TRUE)
-#' @return A list containing the transformed count data, layer boundary estimates, and optionally the generated plots
+#' @return A list containing the transformed count data (\code{df}), layer boundary estimates (\code{layer.boundary.bins}), and optionally the generated plots (\code{plots}). \code{layer.boundary.bins} is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (its lowest bin on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is \code{NA}. The floor of L6b is 0 by definition.
 #' @examples
 #' \dontrun{
 #' # Not runnable on synthetic data: this expects the specific nested

@@ -33,7 +33,7 @@ cortical_coordinate_transform(
 \item{verbose}{Logical, whether to print progress messages (default is TRUE)}
 }
 \value{
-A list containing the transformed count data, layer boundary estimates, and optionally the generated plots
+A list containing the transformed count data (\code{df}), layer boundary estimates (\code{layer.boundary.bins}), and optionally the generated plots (\code{plots}). \code{layer.boundary.bins} is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (its lowest bin on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is \code{NA}. The floor of L6b is 0 by definition.
 }
 \description{
 This function transforms the raw x,y coordinates of cells into laminar (y) and columnar (x) coordinates, bins the data, and estimates layer boundaries for each mouse in the dataset. It generates plots to visualize the transformation process and can optionally save these plots. This function was written for "in house" use by Michael Barkasi, and was not intended for general use. You can try it, but it may not work for your data and isn't documented in a user-friendly way.
