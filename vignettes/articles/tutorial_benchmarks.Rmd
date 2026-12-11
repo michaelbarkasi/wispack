@@ -992,6 +992,8 @@ plot_ella_fit <- function(
 And here are the results: 
 
 ```{r ella_test_fit, results = "hide"}
+# ELLA draws random numbers in Python (numpy and torch), which set.seed() does not reach
+import("numpy")$random$seed(12399L); import("torch")$manual_seed(12399L)
 plt_ella1 <- plot_ella_fit(run_ELLA(test_sim$data),               test_sim$data, title_extra = " (L1 penalty = 0.2)")
 plt_ella2 <- plot_ella_fit(run_ELLA(test_sim$data, L1_lam = 0.0), test_sim$data, title_extra = " (L1 penalty = 0.0)")
 grid.arrange(plt_ella1, plt_ella2, nrow = 1)
