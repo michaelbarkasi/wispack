@@ -2,7 +2,7 @@
 
 Michael Barkasi
 
-December 11, 2026 (v2.6.6)
+December 11, 2026 (v2.7.0)
 
 ## Introduction
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,7 +171,7 @@ later, unless overridden there. Settings, including:</p><ul><li><p><code>print.p
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>List giving the results of the fitted model, including:</p><ul><li><p><code>model.component.list</code>: Character vector <code>c("Rt", "tslope", "tpoint")</code> giving the main model components; always "Rt" = rate, "tslope" = transition-point slope, and "tpoint" = transition-point location.</p></li>
 <li><p><code>count.data.summed</code>: Data frame of the fitted data. There is one row per combination of spatial bin, fixed effects, and random effects. Contains columns for <code>bin</code>, <code>count</code> (sum of spots with a given species label), <code>pred</code> (predicted rate), <code>count.log</code> log of the count, plus one, <code>pred.log</code> (log of predicted rate plus one), <code>context</code>, <code>species</code>, <code>ran</code> (random-effect level), and <code>treatment</code> (treatment level).</p></li>
-<li><p><code>LRO.grid.search.results</code>: Matrix of grid-search results used to select the LRO change-point detection settings (one row per candidate <code>LROwindow_factor</code>/<code>LROcutoff</code> pair, with the resulting log-likelihood and AIC/BIC-style cost columns). Empty when <code>model.settings$LRO_cost = "none"</code>, since the grid search is then skipped.</p></li>
+<li><p><code>LRO.grid.search.results</code>: Matrix of grid-search results used to select the LRO change-point detection settings (one row per candidate <code>LROwindow_factor</code>/<code>LROcutoff</code> pair, with the resulting log-likelihood and AIC/BIC-style cost columns, the fit's <code>success_code</code>, <code>feasible_start</code> (1 if the starting parameters were or could be made feasible) and <code>failed</code> (1 if the fit did not converge, success code other than 3, or ended with infeasible parameters)). The lowest-cost point that did not fail is chosen. Failures at individual points are expected and are not reported as warnings; a warning is given only if every point fails, in which case the lowest-cost point is used anyway. Empty when <code>model.settings$LRO_cost = "none"</code>, since the grid search is then skipped.</p></li>
 <li><p><code>fitted.parameters</code>: Vector of all fitted model parameters.</p></li>
 <li><p><code>gamma.dispersion</code>: Matrix giving the estimated gamma dispersion of the gamma-convolved Poisson model.</p></li>
 <li><p><code>param.names</code>: Names of the model parameters, matching the order of <code>fitted.parameters</code>.</p></li>

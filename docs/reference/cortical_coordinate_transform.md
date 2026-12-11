@@ -19,7 +19,8 @@ cortical_coordinate_transform(
   nat_left = FALSE,
   nat_right = FALSE,
   leveling_layer = "L4",
-  verbose = TRUE
+  verbose = TRUE,
+  boundary_quantile = 0.02
 )
 ```
 
@@ -59,11 +60,18 @@ cortical_coordinate_transform(
 - leveling_layer:
 
   Character string, the layer to use when leveling tissue patch in
-  coordinate transformation (default is)
+  coordinate transformation (default is "L4")
 
 - verbose:
 
   Logical, whether to print progress messages (default is TRUE)
+
+- boundary_quantile:
+
+  Number in \[0, 0.5), the quantile of a layer's laminar bins taken as
+  its floor when estimating layer boundaries (default 0.02). A small
+  positive value keeps a few stray cells from moving a boundary; 0 gives
+  the layer's lowest bin, the definition used up to version 2.6.6.
 
 ## Value
 
@@ -71,11 +79,25 @@ A list containing the transformed count data (`df`), layer boundary
 estimates (`layer.boundary.bins`), and optionally the generated plots
 (`plots`). `layer.boundary.bins` is a matrix with one row per mouse and
 one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the
-floor of that layer (its lowest bin on the laminar axis), found
-separately in the left and right hemispheres and averaged over the two,
-rounded to a whole bin. A layer present in only one hemisphere takes
-that hemisphere's floor, and a layer present in neither is `NA`. The
-floor of L6b is 0 by definition.
+floor of that layer (the `boundary_quantile` quantile of its bins on the
+laminar axis), found separately in the left and right hemispheres and
+averaged over the two, rounded to a whole bin. A layer present in only
+one hemisphere takes that hemisphere's floor, and a layer present in
+neither is `NA`. The floor of L6b is 0 by definition.
+
+## Details
+
+The transform is deterministic and done mouse by mouse: a mouse's bins
+depend only on its own cells, not on the random seed, the order of the
+mice, or which other mice are in `count_data`. Each hemisphere's laminar
+curve is flattened by a robust fit (medians of equal-count bins of the
+leveling layer's cells along the columnar axis, fitted with a quadratic)
+rather than, as up to 2.6.6, an `nls` fit to a random half of the
+layer's cells. Transformed coordinates are rounded to six decimal places
+before binning, so that last-digit floating-point differences between
+machines cannot move cells across bin edges. Plots are thinned
+deterministically, and the function neither uses nor changes the random
+state.
 
 ## Examples
 

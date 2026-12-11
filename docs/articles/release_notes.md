@@ -26,6 +26,48 @@
   distribution, and so any attempt to model them with wisp needs to
   account for this.
 
+## Version 2.7.0 (December 11, 2026)
+
+This release changes the laminar bins that cortical_coordinate_transform
+assigns, so results built on it should be regenerated.
+
+- Made cortical_coordinate_transform deterministic. Each hemisphere’s
+  laminar curve was flattened by an nls fit to a random half of the
+  leveling layer’s cells, and the plots drew random samples from all
+  loaded cells. A mouse’s bins therefore depended on the random seed, on
+  which other mice were loaded with it and in what order, and slightly
+  on the machine. On 11 RNAscope mice, changing only the seed moved 45%
+  of cells into a different bin, by up to 10 bins. Now:
+  - The curve is a robust, deterministic fit to all of the layer’s
+    cells: a quadratic fitted to the medians of equal-count bins along
+    the columnar axis, so a few stray cells cannot bend it. As before,
+    it is subtracted relative to its vertex (or, for a nearly straight
+    layer, the layer’s median position).
+  - Plots are thinned deterministically, and the function neither uses
+    nor changes the random state.
+  - Transformed coordinates are rounded to six decimal places before
+    binning, so last-digit floating-point differences between machines
+    cannot move cells across bin edges.
+  - A mouse’s bins depend only on its own cells. Tests check that they
+    are identical alone, with other mice, in any order, under any seed
+    and after last-digit noise, and against a stored reference.
+- Layer boundaries (layer.boundary.bins) are now a low quantile of each
+  layer’s bins in each hemisphere, set by the new argument
+  boundary_quantile (default 0.02), instead of the lowest bin, which one
+  stray cell could move. boundary_quantile = 0 gives the previous
+  definition. As before, boundaries only draw reference lines on plots
+  and do not enter fits.
+- Changed how the LRO change-point grid search handles failed grid
+  points:
+  - Feasibility warnings from individual points are no longer raised;
+    the search warns only if every point fails.
+  - A point fails if its fit does not converge (success code other than
+    3, the test already used for bootstrap resamples) or ends with
+    infeasible parameters. Failed points are no longer chosen unless
+    every point fails.
+  - LRO.grid.search.results gains the columns feasible_start and failed,
+    and a verbose fit prints a one-line count of failed points.
+
 ## Version 2.6.6 (December 11, 2026)
 
 - Fixed the layer boundaries returned by cortical_coordinate_transform

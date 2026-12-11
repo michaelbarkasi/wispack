@@ -493,9 +493,9 @@ model <- wisp(
 ## Penalized nll: 11976.4
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 0.371
-## MCMC run time (per retained step), seconds: 0.02
-## MCMC run time (per step), seconds: 0.02
+## MCMC run time (total), minutes: 0.379
+## MCMC run time (per retained step), seconds: 0.021
+## MCMC run time (per step), seconds: 0.021
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------

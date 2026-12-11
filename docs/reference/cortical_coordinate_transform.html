@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -77,7 +77,8 @@
 <span>  nat_left <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  nat_right <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  leveling_layer <span class="op">=</span> <span class="st">"L4"</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  boundary_quantile <span class="op">=</span> <span class="fl">0.02</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,16 +111,24 @@
 
 
 <dt id="arg-leveling-layer">leveling_layer<a class="anchor" aria-label="anchor" href="#arg-leveling-layer"></a></dt>
-<dd><p>Character string, the layer to use when leveling tissue patch in coordinate transformation (default is)</p></dd>
+<dd><p>Character string, the layer to use when leveling tissue patch in coordinate transformation (default is "L4")</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical, whether to print progress messages (default is TRUE)</p></dd>
 
+
+<dt id="arg-boundary-quantile">boundary_quantile<a class="anchor" aria-label="anchor" href="#arg-boundary-quantile"></a></dt>
+<dd><p>Number in [0, 0.5), the quantile of a layer's laminar bins taken as its floor when estimating layer boundaries (default 0.02). A small positive value keeps a few stray cells from moving a boundary; 0 gives the layer's lowest bin, the definition used up to version 2.6.6.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list containing the transformed count data (<code>df</code>), layer boundary estimates (<code>layer.boundary.bins</code>), and optionally the generated plots (<code>plots</code>). <code>layer.boundary.bins</code> is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (its lowest bin on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is <code>NA</code>. The floor of L6b is 0 by definition.</p>
+    <p>A list containing the transformed count data (<code>df</code>), layer boundary estimates (<code>layer.boundary.bins</code>), and optionally the generated plots (<code>plots</code>). <code>layer.boundary.bins</code> is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (the <code>boundary_quantile</code> quantile of its bins on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is <code>NA</code>. The floor of L6b is 0 by definition.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The transform is deterministic and done mouse by mouse: a mouse's bins depend only on its own cells, not on the random seed, the order of the mice, or which other mice are in <code>count_data</code>. Each hemisphere's laminar curve is flattened by a robust fit (medians of equal-count bins of the leveling layer's cells along the columnar axis, fitted with a quadratic) rather than, as up to 2.6.6, an <code>nls</code> fit to a random half of the layer's cells. Transformed coordinates are rounded to six decimal places before binning, so that last-digit floating-point differences between machines cannot move cells across bin edges. Plots are thinned deterministically, and the function neither uses nor changes the random state.</p>
     </div>
 
     <div class="section level2">

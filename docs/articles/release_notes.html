@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,7 @@
 Barkasi</h4>
             
             <h4 data-toc-skip class="date">December 11, 2026
-(v2.6.6)</h4>
+(v2.7.0)</h4>
       
 
       <div class="d-none name"><code>release_notes.Rmd</code></div>
@@ -126,6 +126,57 @@ update the tutorial on customizing statistical analyses.</li>
 <li>Extracellular (out-of-soma) transcripts do not follow a Poisson
 distribution, and so any attempt to model them with wisp needs to
 account for this.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="version-2-7-0-december-11-2026">Version 2.7.0 (December 11, 2026)<a class="anchor" aria-label="anchor" href="#version-2-7-0-december-11-2026"></a>
+</h2>
+<p>This release changes the laminar bins that <span class="function">cortical_coordinate_transform</span> assigns, so
+results built on it should be regenerated.</p>
+<ul>
+<li>Made <span class="function">cortical_coordinate_transform</span>
+deterministic. Each hemisphere’s laminar curve was flattened by an <span class="function">nls</span> fit to a random half of the leveling layer’s
+cells, and the plots drew random samples from all loaded cells. A
+mouse’s bins therefore depended on the random seed, on which other mice
+were loaded with it and in what order, and slightly on the machine. On
+11 RNAscope mice, changing only the seed moved 45% of cells into a
+different bin, by up to 10 bins. Now:
+<ul>
+<li>The curve is a robust, deterministic fit to all of the layer’s
+cells: a quadratic fitted to the medians of equal-count bins along the
+columnar axis, so a few stray cells cannot bend it. As before, it is
+subtracted relative to its vertex (or, for a nearly straight layer, the
+layer’s median position).</li>
+<li>Plots are thinned deterministically, and the function neither uses
+nor changes the random state.</li>
+<li>Transformed coordinates are rounded to six decimal places before
+binning, so last-digit floating-point differences between machines
+cannot move cells across bin edges.</li>
+<li>A mouse’s bins depend only on its own cells. Tests check that they
+are identical alone, with other mice, in any order, under any seed and
+after last-digit noise, and against a stored reference.</li>
+</ul>
+</li>
+<li>Layer boundaries (<span class="code_variable">layer.boundary.bins</span>) are now a low quantile
+of each layer’s bins in each hemisphere, set by the new argument <span class="code_variable">boundary_quantile</span> (default 0.02), instead
+of the lowest bin, which one stray cell could move. <span class="code_variable">boundary_quantile = 0</span> gives the previous
+definition. As before, boundaries only draw reference lines on plots and
+do not enter fits.</li>
+<li>Changed how the LRO change-point grid search handles failed grid
+points:
+<ul>
+<li>Feasibility warnings from individual points are no longer raised;
+the search warns only if every point fails.</li>
+<li>A point fails if its fit does not converge (success code other than
+3, the test already used for bootstrap resamples) or ends with
+infeasible parameters. Failed points are no longer chosen unless every
+point fails.</li>
+<li>
+<span class="code_variable">LRO.grid.search.results</span> gains the
+columns <span class="code_variable">feasible_start</span> and <span class="code_variable">failed</span>, and a verbose fit prints a one-line
+count of failed points.</li>
+</ul>
+</li>
 </ul>
 </div>
 <div class="section level2">

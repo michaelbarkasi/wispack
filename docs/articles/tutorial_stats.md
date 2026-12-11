@@ -229,29 +229,29 @@ model <- wisp(
 ## Penalized nll: 11976.4
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 0.369
-## MCMC run time (per retained step), seconds: 0.02
-## MCMC run time (per step), seconds: 0.02
+## MCMC run time (total), minutes: 0.377
+## MCMC run time (per retained step), seconds: 0.021
+## MCMC run time (per step), seconds: 0.021
 ## 
 ## Running bootstrap fits
 ## Performing initial fit of full data
 ## Penalized nll: 11976.4
-## Batch: 1/50, 0.125999 sec/bs
-## Batch: 5/50, 0.119043 sec/bs
-## Batch: 10/50, 0.112868 sec/bs
-## Batch: 15/50, 0.119171 sec/bs
-## Batch: 20/50, 0.124414 sec/bs
-## Batch: 25/50, 0.119511 sec/bs
-## Batch: 30/50, 0.119276 sec/bs
-## Batch: 35/50, 0.110987 sec/bs
-## Batch: 40/50, 0.112738 sec/bs
-## Batch: 45/50, 0.120357 sec/bs
+## Batch: 1/50, 0.124108 sec/bs
+## Batch: 5/50, 0.115902 sec/bs
+## Batch: 10/50, 0.11496 sec/bs
+## Batch: 15/50, 0.11923 sec/bs
+## Batch: 20/50, 0.125274 sec/bs
+## Batch: 25/50, 0.118998 sec/bs
+## Batch: 30/50, 0.117409 sec/bs
+## Batch: 35/50, 0.110229 sec/bs
+## Batch: 40/50, 0.112552 sec/bs
+## Batch: 45/50, 0.122595 sec/bs
 ## All complete!
 ## 
 ## Bootstrap simulation complete... 
-## Bootstrap run time (total), minutes: 2.027
-## Bootstrap run time (per sample), seconds: 0.122
-## Bootstrap run time (per sample, per thread), seconds: 2.432
+## Bootstrap run time (total), minutes: 2.02
+## Bootstrap run time (per sample), seconds: 0.121
+## Bootstrap run time (per sample, per thread), seconds: 2.424
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------
@@ -814,7 +814,7 @@ model_median <- wisp(
 ## Acceptance rate (aim for 0.2-0.3): 0.246085
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 0.36
+## MCMC run time (total), minutes: 0.358
 ## MCMC run time (per retained step), seconds: 0.02
 ## MCMC run time (per step), seconds: 0.02
 ## 

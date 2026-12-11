@@ -219,9 +219,15 @@ List giving the results of the fitted model, including:
 - `LRO.grid.search.results`: Matrix of grid-search results used to
   select the LRO change-point detection settings (one row per candidate
   `LROwindow_factor`/`LROcutoff` pair, with the resulting log-likelihood
-  and AIC/BIC-style cost columns). Empty when
-  `model.settings$LRO_cost = "none"`, since the grid search is then
-  skipped.
+  and AIC/BIC-style cost columns, the fit's `success_code`,
+  `feasible_start` (1 if the starting parameters were or could be made
+  feasible) and `failed` (1 if the fit did not converge, success code
+  other than 3, or ended with infeasible parameters)). The lowest-cost
+  point that did not fail is chosen. Failures at individual points are
+  expected and are not reported as warnings; a warning is given only if
+  every point fails, in which case the lowest-cost point is used anyway.
+  Empty when `model.settings$LRO_cost = "none"`, since the grid search
+  is then skipped.
 
 - `fitted.parameters`: Vector of all fitted model parameters.
 
