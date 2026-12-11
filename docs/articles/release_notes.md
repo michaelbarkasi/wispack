@@ -26,6 +26,76 @@
   distribution, and so any attempt to model them with wisp needs to
   account for this.
 
+## Version 2.6.6 (December 11, 2026)
+
+- Fixed the layer boundaries returned by cortical_coordinate_transform
+  (its layer.boundary.bins). Each boundary is the floor (lowest bin on
+  the laminar axis) of a layer, meant to be averaged over the left and
+  right hemispheres, but the average was written mean(minL, minR), which
+  passes the right hemisphere’s floor to mean‘s trim argument. Every
+  boundary was therefore the left hemisphere’s floor alone. Boundaries
+  are now the average of the two hemispheres’ floors, rounded to a whole
+  bin. A layer found in only one hemisphere takes that hemisphere’s
+  floor (previously, a layer missing from the left hemisphere gave Inf,
+  with a warning), and a layer found in neither hemisphere of a mouse is
+  NA. Model fits were never affected: these boundaries only draw
+  reference lines on plots (through plot.settings\$dim.bounds or
+  dim.boundaries) and are not used in fitting. The layer boundaries used
+  in the tutorials, and shipped in inst/extdata, come from manual CCFv3
+  registration rather than from this function, so no tutorial output
+  changed.
+- Updated a stale path to the ELLA source in the benchmarks tutorial’s
+  Python setup chunk, which had stopped the tutorial from rendering.
+
+## Version 2.6.5 (November 2, 2026)
+
+- The win-builder submission that confirmed 2.6.4’s fix also surfaced a
+  CRAN timing NOTE: run_attractor_sim_benchmarks’s example ran ~14s
+  elapsed, over CRAN’s 10s-per-example check threshold. Wrapped the
+  timed call in (skipped by default R CMD check, still exercised by
+  CRAN’s own periodic extended checks) rather than shrinking the example
+  further and risking the bootstrap convergence the example’s own
+  comment already warns about.
+
+## Version 2.6.4 (November 2, 2026)
+
+- Fixed a Windows-only package-load failure caught by a second
+  win-builder submission: after fixing 2.6.3’s compilation error,
+  wispack.dll compiled and linked but then failed to load (“module not
+  found”), because it’s linked against RcppParallel’s bundled TBB DLLs
+  (-ltbb -ltbbmalloc, see src/Makevars.win) while RcppParallel was only
+  ever declared in LinkingTo, never Imports – so R never loaded it (and
+  the TBB DLLs it bundles) before loading wispack’s own compiled code.
+  Added RcppParallel to Imports and imported one of its functions in
+  NAMESPACE (never called directly – the import’s only purpose is the
+  side effect of loading the namespace first), matching the same pattern
+  already used for nloptr and the approach other Stan-ecosystem packages
+  use for this exact issue.
+
+## Version 2.6.3 (November 2, 2026)
+
+- Fixed a Windows-only build failure (`src/Makevars.win`): the
+  `StanHeaders:::CxxFlags(TRUE)`/`LdFlags(TRUE)` calls were missing the
+  cat() wrapper that src/Makevars (Unix) already had, so Rscript.exe
+  auto-printed the result with R’s default print() formatting (the
+  leading \[1\] index marker included); that literal \[1\] token then
+  reached g++ as a bogus linker-input argument, failing compilation on
+  win-builder. Caught by a win-builder submission ahead of CRAN
+  submission.
+- CRAN-incoming-feasibility cleanup, also caught by that submission:
+  quoted ‘WSPmm’ in the Title/Description fields (avoids a “possibly
+  misspelled words” NOTE for the acronym); switched the lme4::lmer link
+  in the README to the canonical CRAN URL form; and switched the nine
+  tutorial links in the README from relative articles/tutorial\_\*.html
+  paths (which don’t resolve inside the installed package, only on the
+  pkgdown site) to their absolute
+  [`https://michaelbarkasi.github.io/wispack/`](https://michaelbarkasi.github.io/wispack/)`…`
+  URLs.
+- Added README.Rmd/README_cache/README_files to .Rbuildignore (missed
+  when README.md was converted to a generated file in 2.6.1), which had
+  been bloating the CRAN tarball and triggering an extra “non-standard
+  top-level files” flag.
+
 ## Version 2.6.2 (November 2, 2026)
 
 - **Breaking change**: fixed a misspelled name in plot.wisp’s type =

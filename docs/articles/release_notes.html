@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,8 +90,8 @@
                         <h4 data-toc-skip class="author">Michael
 Barkasi</h4>
             
-            <h4 data-toc-skip class="date">November 01, 2026
-(v2.6.0)</h4>
+            <h4 data-toc-skip class="date">December 11, 2026
+(v2.6.6)</h4>
       
 
       <div class="d-none name"><code>release_notes.Rmd</code></div>
@@ -126,6 +126,85 @@ update the tutorial on customizing statistical analyses.</li>
 <li>Extracellular (out-of-soma) transcripts do not follow a Poisson
 distribution, and so any attempt to model them with wisp needs to
 account for this.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="version-2-6-6-december-11-2026">Version 2.6.6 (December 11, 2026)<a class="anchor" aria-label="anchor" href="#version-2-6-6-december-11-2026"></a>
+</h2>
+<ul>
+<li>Fixed the layer boundaries returned by <span class="function">cortical_coordinate_transform</span> (its <span class="code_variable">layer.boundary.bins</span>). Each boundary is the
+floor (lowest bin on the laminar axis) of a layer, meant to be averaged
+over the left and right hemispheres, but the average was written <span class="code_variable">mean(minL, minR)</span>, which passes the right
+hemisphere’s floor to <span class="function">mean</span>‘s <span class="code_variable">trim</span> argument. Every boundary was therefore
+the left hemisphere’s floor alone. Boundaries are now the average of the
+two hemispheres’ floors, rounded to a whole bin. A layer found in only
+one hemisphere takes that hemisphere’s floor (previously, a layer
+missing from the left hemisphere gave <span class="code_variable">Inf</span>, with a warning), and a layer found in
+neither hemisphere of a mouse is <span class="code_variable">NA</span>.
+Model fits were never affected: these boundaries only draw reference
+lines on plots (through <span class="code_variable">plot.settings$dim.bounds</span> or <span class="code_variable">dim.boundaries</span>) and are not used in
+fitting. The layer boundaries used in the tutorials, and shipped in
+<span class="code_variable">inst/extdata</span>, come from manual CCFv3
+registration rather than from this function, so no tutorial output
+changed.</li>
+<li>Updated a stale path to the ELLA source in the benchmarks tutorial’s
+Python setup chunk, which had stopped the tutorial from rendering.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="version-2-6-5-november-2-2026">Version 2.6.5 (November 2, 2026)<a class="anchor" aria-label="anchor" href="#version-2-6-5-november-2-2026"></a>
+</h2>
+<ul>
+<li>The win-builder submission that confirmed 2.6.4’s fix also surfaced
+a CRAN timing NOTE: <span class="function">run_attractor_sim_benchmarks</span>’s example ran ~14s
+elapsed, over CRAN’s 10s-per-example check threshold. Wrapped the timed
+call in <span class="code_variable"></span> (skipped by default <span class="function">R CMD check</span>, still exercised by CRAN’s own
+periodic extended checks) rather than shrinking the example further and
+risking the bootstrap convergence the example’s own comment already
+warns about.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="version-2-6-4-november-2-2026">Version 2.6.4 (November 2, 2026)<a class="anchor" aria-label="anchor" href="#version-2-6-4-november-2-2026"></a>
+</h2>
+<ul>
+<li>Fixed a Windows-only package-load failure caught by a second
+win-builder submission: after fixing 2.6.3’s compilation error, <span class="code_variable">wispack.dll</span> compiled and linked but then
+failed to load (“module not found”), because it’s linked against <span class="function">RcppParallel</span>’s bundled TBB DLLs (<span class="code_variable">-ltbb -ltbbmalloc</span>, see <span class="code_variable">src/Makevars.win</span>) while <span class="function">RcppParallel</span> was only ever declared in <span class="code_variable">LinkingTo</span>, never <span class="code_variable">Imports</span> – so R never loaded it (and the TBB
+DLLs it bundles) before loading wispack’s own compiled code. Added <span class="function">RcppParallel</span> to <span class="code_variable">Imports</span> and imported one of its functions
+in <span class="code_variable">NAMESPACE</span> (never called directly –
+the import’s only purpose is the side effect of loading the namespace
+first), matching the same pattern already used for <span class="function">nloptr</span> and the approach other Stan-ecosystem
+packages use for this exact issue.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="version-2-6-3-november-2-2026">Version 2.6.3 (November 2, 2026)<a class="anchor" aria-label="anchor" href="#version-2-6-3-november-2-2026"></a>
+</h2>
+<ul>
+<li>Fixed a Windows-only build failure (<code>src/Makevars.win</code>):
+the <code>StanHeaders:::CxxFlags(TRUE)</code>/<code>LdFlags(TRUE)</code>
+calls were missing the <span class="code_variable">cat()</span> wrapper
+that <span class="code_variable">src/Makevars</span> (Unix) already had,
+so <span class="code_variable">Rscript.exe</span> auto-printed the
+result with R’s default <span class="code_variable">print()</span>
+formatting (the leading <span class="code_variable">[1]</span> index
+marker included); that literal <span class="code_variable">[1]</span>
+token then reached <span class="code_variable">g++</span> as a bogus
+linker-input argument, failing compilation on win-builder. Caught by a
+win-builder submission ahead of CRAN submission.</li>
+<li>CRAN-incoming-feasibility cleanup, also caught by that submission:
+quoted <span class="code_variable">‘WSPmm’</span> in the <span class="code_variable">Title</span>/<span class="code_variable">Description</span> fields (avoids a “possibly
+misspelled words” NOTE for the acronym); switched the <span class="function">lme4::lmer</span> link in the README to the canonical
+CRAN URL form; and switched the nine tutorial links in the README from
+relative <span class="code_variable">articles/tutorial_*.html</span>
+paths (which don’t resolve inside the installed package, only on the
+pkgdown site) to their absolute <code><a href="https://michaelbarkasi.github.io/wispack/" class="uri">https://michaelbarkasi.github.io/wispack/</a>…</code>
+URLs.</li>
+<li>Added <span class="code_variable">README.Rmd</span>/<span class="code_variable">README_cache</span>/<span class="code_variable">README_files</span> to <span class="code_variable">.Rbuildignore</span> (missed when README.md was
+converted to a generated file in 2.6.1), which had been bloating the
+CRAN tarball and triggering an extra “non-standard top-level files”
+flag.</li>
 </ul>
 </div>
 <div class="section level2">

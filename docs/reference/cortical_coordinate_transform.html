@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,7 +119,7 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list containing the transformed count data, layer boundary estimates, and optionally the generated plots</p>
+    <p>A list containing the transformed count data (<code>df</code>), layer boundary estimates (<code>layer.boundary.bins</code>), and optionally the generated plots (<code>plots</code>). <code>layer.boundary.bins</code> is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (its lowest bin on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is <code>NA</code>. The floor of L6b is 0 by definition.</p>
     </div>
 
     <div class="section level2">

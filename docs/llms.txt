@@ -2,7 +2,7 @@
 
 Michael Barkasi
 
-November 02, 2026 (v2.6.2)
+December 11, 2026 (v2.6.6)
 
 ## Introduction
 
@@ -62,8 +62,7 @@ poly-sigmoid from (B) with warping function applied.
 
 Wispack provides a user-facing function, wisp, which takes a data frame
 in the familiar format expected by standard R functions for linear
-models (e.g.,
-[lme4::lmer](https://cran.r-project.org/web/packages/lme4/index.html) or
+models (e.g., [lme4::lmer](https://CRAN.R-project.org/package=lme4) or
 [stats::lm](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html))
 and runs the complete test for FSEs. Preprocessing of the data is
 generally required before passing it to wisp, after which wisp executes
@@ -165,40 +164,40 @@ The tutorials provide more detailed walkthroughs of the package and its
 options:
 
 1.  [*Poisson processes and
-    sigmoids:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_Poisson.md)
+    sigmoids:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_Poisson.html)
     Introduction to how wisps parameterize and model the spatial
     distribution of count data from a Poisson process such as gene
     transcription.
 2.  [*Random effects and
-    warping:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_warping.md)
+    warping:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_warping.html)
     Explanation of random-effect modeling and how it’s implemented in a
     wisp.
 3.  [*RORB along the cortical laminar
-    axis:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_corticallaminar.md)
+    axis:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_corticallaminar.html)
     A detailed walkthrough of modeling a real biological dataset with
     wisp.
 4.  [*Time-series
-    data:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_timeseries.md)
+    data:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_timeseries.html)
     Explanation of how wisp models times-series data.
 5.  [*Radial zonation in liver
-    lobules:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_liverradial.md)
+    lobules:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_liverradial.html)
     A second example application from a different biological dataset,
     with an emphasis on time series and temporal-spatial interactions.
 6.  [*Modeling cell
-    types:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_multicontext.md)
+    types:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_multicontext.html)
     An extension of the RORB example showing how to model not only
     Poisson-process species (e.g., genes), but also the broader
     biological context (e.g., cell type).
 7.  [*Plotting wisp
-    models:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_wispplots.md)
+    models:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_wispplots.html)
     An explanation of the various kinds of plots available through
     wispack.
 8.  [*Customizing statistical
-    analyses:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_stats.md)
+    analyses:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_stats.html)
     A walkthrough of the various options for customizing the statistical
     analyses performed by wisp, bootstrapping and MCMC resampling.
 9.  [*Benchmarks and
-    comparisons:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_benchmarks.md)
+    comparisons:*](https://michaelbarkasi.github.io/wispack/articles/tutorial_benchmarks.html)
     Development of a simulation framework (attractor simulations) for
     benchmarking wispack and two other packages for analyzing
     transcriptomics data.
@@ -206,7 +205,7 @@ options:
 ![Artistic rendering of wisp model](reference/figures/wisp_art.png)
 
 Artistic rendering of a wisp model. See [this
-tutorial](https://michaelbarkasi.github.io/wispack/articles/tutorial_wispplots.md)
+tutorial](https://michaelbarkasi.github.io/wispack/articles/tutorial_wispplots.html)
 for an explanation.
 
 Copyright (C) 2026, Michael Barkasi <barkasi@wustl.edu>

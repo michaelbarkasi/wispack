@@ -67,8 +67,15 @@ cortical_coordinate_transform(
 
 ## Value
 
-A list containing the transformed count data, layer boundary estimates,
-and optionally the generated plots
+A list containing the transformed count data (`df`), layer boundary
+estimates (`layer.boundary.bins`), and optionally the generated plots
+(`plots`). `layer.boundary.bins` is a matrix with one row per mouse and
+one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the
+floor of that layer (its lowest bin on the laminar axis), found
+separately in the left and right hemispheres and averaged over the two,
+rounded to a whole bin. A layer present in only one hemisphere takes
+that hemisphere's floor, and a layer present in neither is `NA`. The
+floor of L6b is 0 by definition.
 
 ## Examples
 

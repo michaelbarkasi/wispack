@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.6.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -135,7 +135,9 @@
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># n_sims = 1 and a small bs_num keep this fast; a real benchmark would use</span></span></span>
-<span class="r-in"><span><span class="co"># many more simulations and bootstrap resamples.</span></span></span>
+<span class="r-in"><span><span class="co"># many more simulations and bootstrap resamples. Wrapped in \donttest{} since</span></span></span>
+<span class="r-in"><span><span class="co"># it still runs over CRAN's 10s-per-example check threshold on some platforms.</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">bm</span> <span class="op">&lt;-</span> <span class="fu">run_attractor_sim_benchmarks</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">toy_seed</span>,</span></span>
 <span class="r-in"><span>  n_sims                 <span class="op">=</span> <span class="fl">1</span>,</span></span>
@@ -150,7 +152,7 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> 	data sim time: 0.002 s</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Modeling with  wisp ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 	 wisp time: 4.274 s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 	 wisp time: 3.444 s</span>
 <span class="r-in"><span><span class="va">bm</span><span class="op">$</span><span class="va">results</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            est       true         param         id method sim</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.098954514  0.0000000   rate_effect      geneA   wisp   1</span>
@@ -161,6 +163,7 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.401671078 -0.1792952 random_effect replicate4   wisp   1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.200000000  0.0000000           FSE      geneA   wisp   1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.172839506  0.0000000           FSE      geneB   wisp   1</span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

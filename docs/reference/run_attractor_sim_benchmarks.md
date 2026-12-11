@@ -102,7 +102,9 @@ toy_seed <- data.frame(
 )
 
 # n_sims = 1 and a small bs_num keep this fast; a real benchmark would use
-# many more simulations and bootstrap resamples.
+# many more simulations and bootstrap resamples. Wrapped in \donttest{} since
+# it still runs over CRAN's 10s-per-example check threshold on some platforms.
+# \donttest{
 bm <- run_attractor_sim_benchmarks(
   toy_seed,
   n_sims                 = 1,
@@ -117,7 +119,7 @@ bm <- run_attractor_sim_benchmarks(
 #>  data sim time: 0.002 s
 #> 
 #> Modeling with  wisp ...
-#>   wisp time: 4.274 s
+#>   wisp time: 3.444 s
 bm$results
 #>            est       true         param         id method sim
 #> 1 -0.098954514  0.0000000   rate_effect      geneA   wisp   1
@@ -128,4 +130,5 @@ bm$results
 #> 6  0.401671078 -0.1792952 random_effect replicate4   wisp   1
 #> 7  0.200000000  0.0000000           FSE      geneA   wisp   1
 #> 8  0.172839506  0.0000000           FSE      geneB   wisp   1
+# }
 ```

@@ -440,22 +440,22 @@ radial.model <- wisp(
 ## Running bootstrap fits
 ## Performing initial fit of full data
 ## Penalized nll: 1047.02
-## Batch: 1/100, 0.42964 sec/bs
-## Batch: 10/100, 0.473374 sec/bs
-## Batch: 20/100, 0.443038 sec/bs
-## Batch: 30/100, 0.399849 sec/bs
-## Batch: 40/100, 0.468403 sec/bs
-## Batch: 50/100, 0.405122 sec/bs
-## Batch: 60/100, 0.422158 sec/bs
-## Batch: 70/100, 0.439278 sec/bs
-## Batch: 80/100, 0.470695 sec/bs
-## Batch: 90/100, 0.4745 sec/bs
+## Batch: 1/100, 0.0332511 sec/bs
+## Batch: 10/100, 0.0358766 sec/bs
+## Batch: 20/100, 0.0354917 sec/bs
+## Batch: 30/100, 0.0308998 sec/bs
+## Batch: 40/100, 0.0358007 sec/bs
+## Batch: 50/100, 0.0316586 sec/bs
+## Batch: 60/100, 0.0321867 sec/bs
+## Batch: 70/100, 0.0341743 sec/bs
+## Batch: 80/100, 0.035858 sec/bs
+## Batch: 90/100, 0.0371329 sec/bs
 ## All complete!
 ## 
 ## Bootstrap simulation complete... 
-## Bootstrap run time (total), minutes: 7.656
-## Bootstrap run time (per sample), seconds: 0.459
-## Bootstrap run time (per sample, per thread), seconds: 4.594
+## Bootstrap run time (total), minutes: 0.593
+## Bootstrap run time (per sample), seconds: 0.036
+## Bootstrap run time (per sample, per thread), seconds: 0.356
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------

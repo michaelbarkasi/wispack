@@ -229,29 +229,29 @@ model <- wisp(
 ## Penalized nll: 11976.4
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 7.767
-## MCMC run time (per retained step), seconds: 0.424
-## MCMC run time (per step), seconds: 0.424
+## MCMC run time (total), minutes: 0.369
+## MCMC run time (per retained step), seconds: 0.02
+## MCMC run time (per step), seconds: 0.02
 ## 
 ## Running bootstrap fits
 ## Performing initial fit of full data
 ## Penalized nll: 11976.4
-## Batch: 1/50, 1.37783 sec/bs
-## Batch: 5/50, 1.29867 sec/bs
-## Batch: 10/50, 1.24703 sec/bs
-## Batch: 15/50, 1.33617 sec/bs
-## Batch: 20/50, 1.39959 sec/bs
-## Batch: 25/50, 1.34385 sec/bs
-## Batch: 30/50, 1.3104 sec/bs
-## Batch: 35/50, 1.24457 sec/bs
-## Batch: 40/50, 1.24104 sec/bs
-## Batch: 45/50, 1.34292 sec/bs
+## Batch: 1/50, 0.125999 sec/bs
+## Batch: 5/50, 0.119043 sec/bs
+## Batch: 10/50, 0.112868 sec/bs
+## Batch: 15/50, 0.119171 sec/bs
+## Batch: 20/50, 0.124414 sec/bs
+## Batch: 25/50, 0.119511 sec/bs
+## Batch: 30/50, 0.119276 sec/bs
+## Batch: 35/50, 0.110987 sec/bs
+## Batch: 40/50, 0.112738 sec/bs
+## Batch: 45/50, 0.120357 sec/bs
 ## All complete!
 ## 
 ## Bootstrap simulation complete... 
-## Bootstrap run time (total), minutes: 22.536
-## Bootstrap run time (per sample), seconds: 1.352
-## Bootstrap run time (per sample, per thread), seconds: 27.043
+## Bootstrap run time (total), minutes: 2.027
+## Bootstrap run time (per sample), seconds: 0.122
+## Bootstrap run time (per sample, per thread), seconds: 2.432
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------
@@ -814,9 +814,9 @@ model_median <- wisp(
 ## Acceptance rate (aim for 0.2-0.3): 0.246085
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 7.5
-## MCMC run time (per retained step), seconds: 0.409
-## MCMC run time (per step), seconds: 0.409
+## MCMC run time (total), minutes: 0.36
+## MCMC run time (per retained step), seconds: 0.02
+## MCMC run time (per step), seconds: 0.02
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------
