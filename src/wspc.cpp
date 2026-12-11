@@ -680,15 +680,31 @@ void wspc::LRO_grid_search(bool verbose) {
     vprint("Performing grid search (resolution 0.25) for optimal LRO window factor and cutoff", verbose);
     dVec LROwf_range           = {1.00, 1.25, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 3.00};
     dVec LROco_range           = LROwf_range;
-    cp.LRO_grid_search_results = NumericMatrix(LROwf_range.size() * LROco_range.size(), 8);
+    int n_points = LROwf_range.size() * LROco_range.size();
+    cp.LRO_grid_search_results = NumericMatrix(n_points, 10);
     int n = sc.not_na_idx.size();
-    
+
+    // Individual grid points are expected to fail now and then (an infeasible start, a fit that does not converge).
+    // Their feasibility warnings are suppressed during the search; the search warns only if every point fails.
+    // A point fails if its fit does not converge (success code 3, the same test used for bootstrap resamples) or
+    // its fitted parameters are infeasible.
+    mf.quiet_feasibility = true;
+    int n_failed = 0;
+    int n_infeasible_start = 0;
+
     // Run LRO estimation for each initial grid point
     for (int i = 0; i < LROwf_range.size(); ++i) {
       vprint("LRO window factor: " + std::to_string(LROwf_range[i]), verbose);
       for (int j = 0; j < LROco_range.size(); ++j) {
+        mf.feasibility_failed = false;
         LRO_initial_param_ests(false, LROwf_range[i], LROco_range[j]);
+        bool feasible_start = !mf.feasibility_failed;
+        mf.feasibility_failed = false;
         fit(false);
+        bool feasible_end = !mf.feasibility_failed;
+        bool failed = (mf.success_code != 3) || !feasible_end;
+        if (failed) {n_failed++;}
+        if (!feasible_start) {n_infeasible_start++;}
         int k = mf.params.size();
         int idx = i * LROco_range.size() + j;
         cp.LRO_grid_search_results(idx, 0) = LROwf_range[i];
@@ -699,26 +715,48 @@ void wspc::LRO_grid_search(bool verbose) {
         cp.LRO_grid_search_results(idx, 5) = (double)k;
         cp.LRO_grid_search_results(idx, 6) = 2.0 * ((double)k + mf.nll);
         cp.LRO_grid_search_results(idx, 7) = 2.0 * (std::log((double)n) * (double)k + mf.nll);
+        cp.LRO_grid_search_results(idx, 8) = feasible_start ? 1.0 : 0.0;
+        cp.LRO_grid_search_results(idx, 9) = failed ? 1.0 : 0.0;
         clear_stan_mem();
       }
     }
-    
+    mf.quiet_feasibility = false;
+    mf.feasibility_failed = false;
+
     // Label results matrix
     colnames(cp.LRO_grid_search_results) = CharacterVector::create(
-      "LROwindow_factor", 
-      "LROcutoff", 
-      "neg_loglik", 
+      "LROwindow_factor",
+      "LROcutoff",
+      "neg_loglik",
       "penalized_neg_loglik",
-      "success_code", 
+      "success_code",
       "n_params",
-      "AIC", 
-      "BIC"
+      "AIC",
+      "BIC",
+      "feasible_start",
+      "failed"
       );
-    
-    // Find lowest cost window_factor and cutoff
-    double cost = inf_; 
-    for (int i = 0; i < LROwf_range.size() * LROco_range.size(); i++) {
-      double this_cost = inf_; 
+
+    // Report failures: one summary instead of a warning per point, and a warning only if every point failed
+    bool all_failed = (n_failed == n_points);
+    if (all_failed) {
+      Rcpp::warning(
+        "LRO grid search: all " + std::to_string(n_points) + " grid points failed (fit did not converge or parameters infeasible); " +
+        "using the lowest-cost point anyway. See LRO.grid.search.results."
+      );
+    } else if (n_failed > 0 || n_infeasible_start > 0) {
+      vprint(
+        "LRO grid search: " + std::to_string(n_failed) + " of " + std::to_string(n_points) + " grid points failed and " +
+        std::to_string(n_infeasible_start) + " started from parameters that could not be made feasible; failed points are not chosen",
+        verbose
+      );
+    }
+
+    // Find lowest cost window_factor and cutoff, among points that did not fail (among all points, if all failed)
+    double cost = inf_;
+    for (int i = 0; i < n_points; i++) {
+      if (!all_failed && cp.LRO_grid_search_results(i,9) > 0.5) {continue;}
+      double this_cost = inf_;
       if (cp.LRO_cost == "AIC") {
         this_cost = cp.LRO_grid_search_results(i,6);
       } else if (cp.LRO_cost == "BIC") {
@@ -730,11 +768,11 @@ void wspc::LRO_grid_search(bool verbose) {
         cost                = this_cost;
         cp.LROwindow_factor = cp.LRO_grid_search_results(i,0);
         cp.LROcutoff        = cp.LRO_grid_search_results(i,1);
-      } 
+      }
     }
-    
+
     vprint("Optimal LRO window factor: " + std::to_string(cp.LROwindow_factor) + ", optimal LRO cutoff: " + std::to_string(cp.LROcutoff), verbose);
-  }   
+  }
 
 /*
  * *************************************************************************
@@ -1851,7 +1889,10 @@ void wspc::check_parameter_feasibility(const sVec& parameters_var) {
       
       // Check for success
       if (sc == 0) {
-        Rcpp::warning("Could not find nearby feasible parameters (boundary violation or nan rates), returning provided ones");
+        mf.feasibility_failed = true;
+        if (!mf.quiet_feasibility) {
+          Rcpp::warning("Could not find nearby feasible parameters (boundary violation or nan rates), returning provided ones");
+        }
       } else { // found a feasible starting point, save
         feasible = true;
         feasible_parameters_var = to_sVec(x);

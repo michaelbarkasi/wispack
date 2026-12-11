@@ -38,32 +38,7 @@ test_that(".layer_boundary_bins ignores cells outside the two hemispheres and mi
   expect_equal(wispack:::.layer_boundary_bins(y, lay, hem, "L4"), 10)
 })
 
-# Synthetic cortex for cortical_coordinate_transform(): flat, horizontal layer bands in each hemisphere. The right
-# hemisphere is drawn upside down (pial surface towards -y), as the transform flips it. Layer thicknesses differ
-# between hemispheres, so the left and right floors of a layer fall in different bins.
-make_synthetic_cortex <- function(mouse, thickness_left, thickness_right, n_per_unit = 40, width = 20) {
-  one_hemisphere <- function(thickness, hemisphere) {
-    if (length(thickness) == 0) return(NULL)
-    tops   <- cumsum(rev(thickness))            # deepest layer last in `thickness`, first in the stack
-    floors <- tops - rev(thickness)
-    names(floors) <- rev(names(thickness))
-    out <- lapply(names(floors), function(layer_name) {
-      n <- ceiling(n_per_unit * thickness[[layer_name]])
-      y <- runif(n, floors[[layer_name]], floors[[layer_name]] + thickness[[layer_name]])
-      data.frame(x_coord = runif(n, 0, width), y_coord = y, layer = layer_name)
-    })
-    out <- do.call(rbind, out)
-    if (hemisphere == "right") {
-      out$y_coord <- -out$y_coord
-      out$x_coord <- out$x_coord + 3 * width
-    }
-    out$hemisphere <- hemisphere
-    out
-  }
-  df <- rbind(one_hemisphere(thickness_left, "left"), one_hemisphere(thickness_right, "right"))
-  df$mouse <- mouse
-  df
-}
+# make_synthetic_cortex() is in helper-synthetic-cortex.R.
 
 test_that("cortical_coordinate_transform averages layer boundaries over both hemispheres", {
   skip_if_not_installed("scales")
@@ -94,7 +69,7 @@ test_that("cortical_coordinate_transform averages layer boundaries over both hem
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_warning(
     utils::capture.output(
-      res <- cortical_coordinate_transform(count_data, total_bins = 50, verbose = FALSE)
+      res <- cortical_coordinate_transform(count_data, total_bins = 50, verbose = FALSE, boundary_quantile = 0)
     )
   )
 

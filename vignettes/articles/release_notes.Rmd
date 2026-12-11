@@ -15,6 +15,21 @@ date: "`r wispack:::.wisp_build_stamp('release_notes')`"
 - Ensure nested loops for matrix operations have the major axis (column) on outside. 
 - Extracellular (out-of-soma) transcripts do not follow a Poisson distribution, and so any attempt to model them with wisp needs to account for this. 
 
+## Version 2.7.0 (December 11, 2026)
+
+This release changes the laminar bins that <span class = "function">cortical_coordinate_transform</span> assigns, so results built on it should be regenerated.
+
+- Made <span class = "function">cortical_coordinate_transform</span> deterministic. Each hemisphere's laminar curve was flattened by an <span class = "function">nls</span> fit to a random half of the leveling layer's cells, and the plots drew random samples from all loaded cells. A mouse's bins therefore depended on the random seed, on which other mice were loaded with it and in what order, and slightly on the machine. On 11 RNAscope mice, changing only the seed moved 45% of cells into a different bin, by up to 10 bins. Now:
+  - The curve is a robust, deterministic fit to all of the layer's cells: a quadratic fitted to the medians of equal-count bins along the columnar axis, so a few stray cells cannot bend it. As before, it is subtracted relative to its vertex (or, for a nearly straight layer, the layer's median position).
+  - Plots are thinned deterministically, and the function neither uses nor changes the random state.
+  - Transformed coordinates are rounded to six decimal places before binning, so last-digit floating-point differences between machines cannot move cells across bin edges.
+  - A mouse's bins depend only on its own cells. Tests check that they are identical alone, with other mice, in any order, under any seed and after last-digit noise, and against a stored reference.
+- Layer boundaries (<span class = "code_variable">layer.boundary.bins</span>) are now a low quantile of each layer's bins in each hemisphere, set by the new argument <span class = "code_variable">boundary\_quantile</span> (default 0.02), instead of the lowest bin, which one stray cell could move. <span class = "code_variable">boundary\_quantile = 0</span> gives the previous definition. As before, boundaries only draw reference lines on plots and do not enter fits.
+- Changed how the LRO change-point grid search handles failed grid points:
+  - Feasibility warnings from individual points are no longer raised; the search warns only if every point fails.
+  - A point fails if its fit does not converge (success code other than 3, the test already used for bootstrap resamples) or ends with infeasible parameters. Failed points are no longer chosen unless every point fails.
+  - <span class = "code_variable">LRO.grid.search.results</span> gains the columns <span class = "code_variable">feasible\_start</span> and <span class = "code_variable">failed</span>, and a verbose fit prints a one-line count of failed points.
+
 ## Version 2.6.6 (December 11, 2026)
 
 - Fixed the layer boundaries returned by <span class = "function">cortical_coordinate_transform</span> (its <span class = "code_variable">layer.boundary.bins</span>). Each boundary is the floor (lowest bin on the laminar axis) of a layer, meant to be averaged over the left and right hemispheres, but the average was written <span class = "code_variable">mean(minL, minR)</span>, which passes the right hemisphere's floor to <span class = "function">mean</span>'s <span class = "code_variable">trim</span> argument. Every boundary was therefore the left hemisphere's floor alone. Boundaries are now the average of the two hemispheres' floors, rounded to a whole bin. A layer found in only one hemisphere takes that hemisphere's floor (previously, a layer missing from the left hemisphere gave <span class = "code_variable">Inf</span>, with a warning), and a layer found in neither hemisphere of a mouse is <span class = "code_variable">NA</span>. Model fits were never affected: these boundaries only draw reference lines on plots (through <span class = "code_variable">plot.settings\$dim.bounds</span> or <span class = "code_variable">dim.boundaries</span>) and are not used in fitting. The layer boundaries used in the tutorials, and shipped in <span class = "code_variable">inst/extdata</span>, come from manual CCFv3 registration rather than from this function, so no tutorial output changed.

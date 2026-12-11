@@ -371,7 +371,7 @@ parse_csv <- function(
     )
     
     # Make plot of whole cortical slice 
-    transcript_counts_downsampled <- transcript_counts[sample(1:nrow(transcript_counts), 10000),]
+    transcript_counts_downsampled <- transcript_counts[.thin_rows(nrow(transcript_counts), 10000),]
     layer_colors <- c("notROI" = "gray", "L1" = "gray4", "L23" = "tomato1", "L4" = "orange", "L5" = "springgreen2", "L6a" = "steelblue1", "L6b" = "purple") 
     slice_plot <- ggplot(transcript_counts_downsampled, aes(x = x_coord, y = y_coord, color = factor(layer))) +
       geom_point() +
@@ -625,6 +625,43 @@ make_count_data_csv <- function(
 #  laminar axis goes to y, with cortical surface in the positive direction (zero is deepest layer, L6)
 #  columnar axis goes to x, with anterior in the positive direction (zero is most posterior)
 
+# Helper for thinning points before plotting (internal)
+#  Returns the indices of at most max_n of n rows, evenly spaced. Deterministic: it uses no random numbers, so it
+#  neither depends on nor changes the caller's random state.
+.thin_rows <- function(n, max_n) {
+    if (n <= max_n) return(seq_len(n))
+    unique(round(seq(1, n, length.out = max_n)))
+  }
+
+# Helper for fitting the laminar curve that flattening removes (internal; used by coordinate_transform)
+#  Fits y = b0 + b1*x + b2*x^2 to a layer's cells robustly and deterministically: cells are sorted by x (ties by y)
+#  and split into equal-count bins; the curve is fitted by weighted least squares to the bins' median x and median
+#  y, weighted by cell count. Medians make the fit insensitive to stray cells, and no random numbers are used.
+#  Returns c(b0, b1, b2), or NULL if there are too few cells or bins for a fit.
+.robust_layer_curve <- function(
+    x,                  # x coordinate of each cell in the layer
+    y,                  # y coordinate of each cell in the layer
+    min_per_bin = 5     # bins with fewer cells than this are left out of the fit
+  ) {
+    ok <- is.finite(x) & is.finite(y)
+    x  <- x[ok]
+    y  <- y[ok]
+    n  <- length(x)
+    if (n < 3 * min_per_bin) return(NULL)
+    n_bins <- max(3, min(30, floor(n / 20)))
+    o      <- order(x, y)
+    bin    <- ceiling(seq_len(n) * n_bins / n)
+    med_x  <- vapply(split(x[o], bin), stats::median, numeric(1))
+    med_y  <- vapply(split(y[o], bin), stats::median, numeric(1))
+    w      <- tabulate(bin, nbins = n_bins)
+    keep   <- w >= min_per_bin
+    if (sum(keep) < 3) return(NULL)
+    X    <- cbind(1, med_x[keep], med_x[keep]^2)
+    beta <- stats::lm.wfit(X, med_y[keep], w[keep])$coefficients
+    if (any(!is.finite(beta))) return(NULL)
+    unname(beta)
+  }
+
 # Helper function for plotting
 plot_results <- function(
     df, 
@@ -674,10 +711,8 @@ plot_results <- function(
     # Combine data
     layers_both <- rbind(df_right, df_left)
     
-    # Downsample 
-    if (nrow(layers_both) > 10000) {
-      layers_both <- layers_both[sample(1:nrow(layers_both), 10000),]
-    }
+    # Downsample (deterministically)
+    layers_both <- layers_both[.thin_rows(nrow(layers_both), 10000),]
     
     plot <- ggplot(layers_both, aes(x = x_coord, y = y_coord, color = layer)) +
       geom_point(na.rm = TRUE) +
@@ -754,15 +789,12 @@ coordinate_transform <- function(
       L6b = mask_right_L6b
     )
     
-    # Plot original data
-    range_limit <- range(c(df[, x_coord], df[, y_coord]), na.rm = TRUE)
-    if (nrow(df) > 10000) {
-      these_rows <- sample(1:nrow(df), 10000)
-    } else {
-      these_rows <- 1:nrow(df)
-    }
-    df2 <- df[these_rows, ]
-    plot_untransformed <- ggplot(df2[df2$mouse == mouse_num,], aes(x = x_coord, y = y_coord, color = layer)) +
+    # Plot original data (this mouse only, thinned deterministically, so the plot depends on no other mouse and on
+    # no random numbers)
+    df2         <- df[mask, ]
+    df2         <- df2[.thin_rows(nrow(df2), 10000), ]
+    range_limit <- range(c(df2[, x_coord], df2[, y_coord]), na.rm = TRUE)
+    plot_untransformed <- ggplot(df2, aes(x = x_coord, y = y_coord, color = layer)) +
       geom_point(na.rm = TRUE) +
       labs(
         x     = "X Coordinate", 
@@ -863,47 +895,38 @@ coordinate_transform <- function(
     if (verbose) .snk_report_progress("Step 3, modeling and flattening laminar curve based on L4")
     
     # Helper function for flattening data
+    #  Fits the layer's curve y = f(x) = b0 + b1*x + b2*x^2 with .robust_layer_curve (deterministic, robust to
+    #  stray cells; up to 2.6.6 this was an nls fit to a random half of the layer's cells), then subtracts the curve
+    #  from every cell of the hemisphere, relative to its value at a reference point: y <- y - (f(x) - f(x_ref)).
+    #  The reference is the curve's vertex, as before, when the vertex lies within the layer's x range; otherwise
+    #  (a nearly straight layer) it is the layer's median x, which keeps the shift finite.
     flatten <- function(
-      data, 
-      mask_hemisphere, 
+      data,
+      mask_hemisphere,
       mask_layer
     ) {
-      
-      # Down-sample data 
-      just_these   <- sample(1:sum(mask_layer), as.integer(sum(mask_layer)/2))
-      data_sampled <- data[mask_layer,][just_these,]
-      
+
       # Fit curve
-      model <- tryCatch(
-        nls(
-          y_coord ~ -c * (x_coord - a)^2 + b,
-          data = data_sampled,
-          start = list(a = 0, b = 1, c = 0.001)
-        ),
-        error = function(e) {
-          return(NULL)
-        }
-      )
-      
+      beta <- .robust_layer_curve(data[mask_layer, x_coord], data[mask_layer, y_coord])
+
       # If fitting failed, return the unmodified data
-      if (is.null(model))
+      if (is.null(beta))
         return(data[mask_hemisphere, ])
-      
-      # Get coefficients
-      pars <- coef(model)
-      
-      # Define function to flatten data 
-      uw <- function(x, b, a, c) {c*(x - a)^2 + b}
-      
-      # Flatten this hemisphere 
-      data[mask_hemisphere, y_coord] <- uw(
-        x = data[mask_hemisphere, x_coord], 
-        b = data[mask_hemisphere, y_coord], 
-        pars["a"], pars["c"]
-      )
-      
+
+      # Reference point
+      x_layer <- data[mask_layer, x_coord]
+      x_ref   <- stats::median(x_layer, na.rm = TRUE)
+      if (beta[3] != 0) {
+        vertex <- -beta[2] / (2 * beta[3])
+        if (is.finite(vertex) && vertex >= min(x_layer, na.rm = TRUE) && vertex <= max(x_layer, na.rm = TRUE)) x_ref <- vertex
+      }
+
+      # Flatten this hemisphere
+      x <- data[mask_hemisphere, x_coord]
+      data[mask_hemisphere, y_coord] <- data[mask_hemisphere, y_coord] - (beta[2] * (x - x_ref) + beta[3] * (x^2 - x_ref^2))
+
       return(data[mask_hemisphere,])
-      
+
     }
     
     # Flatten each hemisphere
@@ -926,16 +949,24 @@ coordinate_transform <- function(
   }
 
 # Helper function for estimating layer boundaries (internal; used by coordinate_binning)
-#  For each name in layer_names, the boundary is the floor (lowest y bin) of that layer, found separately in the
-#  left and right hemispheres and then averaged over them, rounded to a whole bin (R rounds .5 to even). Only cells
-#  labelled "left" or "right" count. A hemisphere with no cells of the layer is left out of the average, so a layer
-#  present in one hemisphere gets that hemisphere's floor, and a layer present in neither gets NA.
+#  For each name in layer_names, the boundary is the floor of that layer, found separately in the left and right
+#  hemispheres and then averaged over them, rounded to a whole bin (R rounds .5 to even). A hemisphere's floor is the
+#  boundary_quantile quantile of the layer's y bins (type 1, so always a bin some cell is in); boundary_quantile = 0
+#  gives the lowest bin, as up to 2.6.6, and a small positive value keeps one stray cell from moving the boundary.
+#  Only cells labelled "left" or "right" count. A hemisphere with no cells of the layer is left out of the average,
+#  so a layer present in one hemisphere gets that hemisphere's floor, and a layer present in neither gets NA.
 .layer_boundary_bins <- function(
-    y_bins,        # y bin of each cell
-    layer,         # layer label of each cell
-    hemisphere,    # hemisphere label of each cell ("left", "right", or anything else, e.g. "notROI", to ignore)
-    layer_names    # layers for which to return a boundary, in order
+    y_bins,                   # y bin of each cell
+    layer,                    # layer label of each cell
+    hemisphere,               # hemisphere label of each cell ("left", "right", or anything else, e.g. "notROI", to ignore)
+    layer_names,              # layers for which to return a boundary, in order
+    boundary_quantile = 0.02  # quantile of a layer's bins taken as its floor, in [0, 0.5)
   ) {
+
+    if (!is.numeric(boundary_quantile) || length(boundary_quantile) != 1 || !is.finite(boundary_quantile) ||
+        boundary_quantile < 0 || boundary_quantile >= 0.5) {
+      stop("boundary_quantile must be a single number in [0, 0.5)")
+    }
 
     layer      <- as.character(layer)
     hemisphere <- as.character(hemisphere)
@@ -943,7 +974,9 @@ coordinate_transform <- function(
     hemisphere_floor <- function(layer_name, hemisphere_name) {
       bins <- y_bins[layer %in% layer_name & hemisphere %in% hemisphere_name]
       bins <- bins[!is.na(bins)]
-      if (length(bins) == 0) NA_real_ else as.numeric(min(bins))
+      if (length(bins) == 0) return(NA_real_)
+      if (boundary_quantile == 0) return(as.numeric(min(bins)))
+      as.numeric(stats::quantile(bins, probs = boundary_quantile, type = 1, names = FALSE))
     }
 
     vapply(layer_names, function(layer_name) {
@@ -964,20 +997,28 @@ coordinate_binning <- function(
     leveling_layer = leveling_layer,
     nat_left       = FALSE,        # This setting used based on manual visual checks to ensure consistent orientation, causes angle and coordinate sign flips in layer leveling
     nat_right      = FALSE,        # This setting used based on manual visual checks to ensure consistent orientation, causes angle and coordinate sign flips in layer leveling
-    verbose        = TRUE
+    verbose        = TRUE,
+    boundary_quantile = 0.02       # quantile of a layer's bins taken as its floor (see .layer_boundary_bins)
   ) {
-    
+
     # Grab rows for the mouse
-    mask <- df$mouse == mouse_num 
+    mask <- df$mouse == mouse_num
     mask_left <- mask & df[,"hemisphere"] == "left"
     mask_right <- mask & df[,"hemisphere"] == "right"
-    
+
     # Apply coordinate transform to those rows
     if (verbose) .snk_report_progress("Performing coordinate transform")
     coord_trans <- coordinate_transform(mouse_num, df, leveling_layer = leveling_layer, nat_left = nat_left, nat_right = nat_right)
     plot_list <- coord_trans$plot_list
     coord_trans <- coord_trans$coord
-    
+
+    # Round transformed coordinates to a fixed precision before binning, so that floating-point differences between
+    # machines (last-digit differences from BLAS or the math library) cannot move a cell across a bin edge
+    coord_trans[, 1] <- round(coord_trans[, 1], 6)
+    coord_trans[, 2] <- round(coord_trans[, 2], 6)
+    # ... and the same for the integer bins of the edge smoothing below, which truncate
+    stable_int <- function(v) as.integer(trunc(round(v, 6)))
+
     # Find bin boundaries
     max_x <- max(coord_trans[,1])
     max_y <- max(coord_trans[,2])
@@ -1094,7 +1135,7 @@ coordinate_binning <- function(
         else from_ <- c(Ly_by_x[b], total_bins/2) 
         weight <- abs(total_bins/2 - df_$y_bins_raw[idx_x]) / 
           abs(total_bins/2 - Ly_by_x[b])
-        df_$y_bins[idx_x] <- as.integer(
+        df_$y_bins[idx_x] <- stable_int(
           df_$y_bins_raw[idx_x] * (1 - weight) +
             weight * scales::rescale(
               df_$y_bins_raw[idx_x], 
@@ -1109,7 +1150,7 @@ coordinate_binning <- function(
         else from_ <- c(Lx_by_y[b], total_bins/2)
         weight <- abs(total_bins/2 - df_$x_bins_raw[idx_y]) / 
           abs(total_bins/2 - Lx_by_y[b])
-        df_$x_bins[idx_y] <- as.integer(
+        df_$x_bins[idx_y] <- stable_int(
           df_$x_bins_raw[idx_y] * (1 - weight) +
             weight * scales::rescale(
               df_$x_bins_raw[idx_y], 
@@ -1144,14 +1185,15 @@ coordinate_binning <- function(
     
     # Estimate layer boundaries
     if (verbose) .snk_report_progress("Estimating layer boundaries")
-    # "layer boundary" will mean the floor of the named layer, averaged over the two hemispheres;
-    # the floor of L6b is zero, by definition.
+    # "layer boundary" will mean the floor of the named layer (a low quantile of its bins), averaged over the two
+    # hemispheres; the floor of L6b is zero, by definition.
     mouse_rows <- which(mask)
     layer_boundary_bins <- .layer_boundary_bins(
-      y_bins      = df$y_bins[mouse_rows],
-      layer       = df$layer[mouse_rows],
-      hemisphere  = df$hemisphere[mouse_rows],
-      layer_names = layer_names
+      y_bins            = df$y_bins[mouse_rows],
+      layer             = df$layer[mouse_rows],
+      hemisphere        = df$hemisphere[mouse_rows],
+      layer_names       = layer_names,
+      boundary_quantile = boundary_quantile
     )
     # Set boundary for L6b as zero
     layer_boundary_bins[length(layer_names)] <- 0
@@ -1170,9 +1212,11 @@ coordinate_binning <- function(
 #' @param L1_removed Logical, whether the data in count_data has L1 removed (default is TRUE)
 #' @param nat_left Logical, setting used based on manual visual checks to ensure consistent orientation, causes angle and coordinate sign flips in layer leveling (default is FALSE)
 #' @param nat_right Logical, setting used based on manual visual checks to ensure consistent orientation, causes angle and coordinate sign flips in layer leveling (default is FALSE)
-#' @param leveling_layer Character string, the layer to use when leveling tissue patch in coordinate transformation (default is)
+#' @param leveling_layer Character string, the layer to use when leveling tissue patch in coordinate transformation (default is "L4")
 #' @param verbose Logical, whether to print progress messages (default is TRUE)
-#' @return A list containing the transformed count data (\code{df}), layer boundary estimates (\code{layer.boundary.bins}), and optionally the generated plots (\code{plots}). \code{layer.boundary.bins} is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (its lowest bin on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is \code{NA}. The floor of L6b is 0 by definition.
+#' @param boundary_quantile Number in [0, 0.5), the quantile of a layer's laminar bins taken as its floor when estimating layer boundaries (default 0.02). A small positive value keeps a few stray cells from moving a boundary; 0 gives the layer's lowest bin, the definition used up to version 2.6.6.
+#' @details The transform is deterministic and done mouse by mouse: a mouse's bins depend only on its own cells, not on the random seed, the order of the mice, or which other mice are in \code{count_data}. Each hemisphere's laminar curve is flattened by a robust fit (medians of equal-count bins of the leveling layer's cells along the columnar axis, fitted with a quadratic) rather than, as up to 2.6.6, an \code{nls} fit to a random half of the layer's cells. Transformed coordinates are rounded to six decimal places before binning, so that last-digit floating-point differences between machines cannot move cells across bin edges. Plots are thinned deterministically, and the function neither uses nor changes the random state.
+#' @return A list containing the transformed count data (\code{df}), layer boundary estimates (\code{layer.boundary.bins}), and optionally the generated plots (\code{plots}). \code{layer.boundary.bins} is a matrix with one row per mouse and one column per layer (L1, L23, L4, L5, L6a, L6b). Each entry is the floor of that layer (the \code{boundary_quantile} quantile of its bins on the laminar axis), found separately in the left and right hemispheres and averaged over the two, rounded to a whole bin. A layer present in only one hemisphere takes that hemisphere's floor, and a layer present in neither is \code{NA}. The floor of L6b is 0 by definition.
 #' @examples
 #' \dontrun{
 #' # Not runnable on synthetic data: this expects the specific nested
@@ -1191,8 +1235,9 @@ cortical_coordinate_transform <- function(
     L1_removed     = TRUE,
     nat_left       = FALSE, 
     nat_right      = FALSE,    
-    leveling_layer = "L4", 
-    verbose        = TRUE
+    leveling_layer = "L4",
+    verbose        = TRUE,
+    boundary_quantile = 0.02
   ) {
 
     if (!requireNamespace("scales", quietly = TRUE)) {
@@ -1224,7 +1269,8 @@ cortical_coordinate_transform <- function(
       assign(paste0("plot_list_m", mouse_num), list(slice_plot = slice_plots[[paste0("slice_plot", mouse_num)]]))
       
       # Transform and bin coordinates
-      count_data <- coordinate_binning(mouse_num, total_bins, layer_names, count_data, L1_removed, leveling_layer, nat_left, nat_right, verbose)
+      count_data <- coordinate_binning(mouse_num, total_bins, layer_names, count_data, L1_removed, leveling_layer, nat_left, nat_right, verbose,
+                                       boundary_quantile = boundary_quantile)
       
       # Extract layer boundary estimates and plots 
       layer_boundary_bins[mouse_num,] <- count_data$layer_boundary_bins
@@ -1233,9 +1279,7 @@ cortical_coordinate_transform <- function(
       
       # Make histogram of cell distribution across cortical axis
       this_data <- count_data[count_data$mouse == mouse_num,]
-      if (nrow(this_data) > 50000) {
-        this_data <- this_data[sample(1:nrow(this_data), 50000),]
-      }
+      this_data <- this_data[.thin_rows(nrow(this_data), 50000),]
       hist_distro_plot <- ggplot(this_data, aes(x=y_bins)) +
         geom_histogram(bins = total_bins, fill = "steelblue", color = "black", na.rm = TRUE) + 
         labs(x = "bin num (cortical axis)", y = "observations per bin", title = "Histograms of Laminar (y-axis) Observation Distribution") +

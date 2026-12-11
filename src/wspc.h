@@ -76,6 +76,8 @@ struct ModelFit {
   NumericVector params;                   // vector holding the model parameters
   int max_evals;                          // max number of evaluations
   int success_code;
+  bool quiet_feasibility = false;         // if true, check_parameter_feasibility does not warn (set during the LRO grid search)
+  bool feasibility_failed = false;        // set true whenever check_parameter_feasibility cannot find feasible parameters
   int num_evals;
   int boundary_vec_size;                  // number of boundary components
   unsigned int rng_seed;                  // seed for random number generator
