@@ -95,7 +95,7 @@ ggplot(seed_patch, aes(x = coord_x, y = coord_y, color = gene)) +
 
 With a patch of seed data in hand, we need functions which will transform this data into simulations with known (stipulated) DE genes, SVGs, FSEs, and inter-replicate variation. Wispack provides the function <span class = "function">attractor_simulation</span> for this purpose. Let's load wispack and run this function once to see how it works.[^1]
 
-[^1]: Although this code chunk was run live on the last compile for this tutorial, using v2.4 of wispack, the <span class = "function">attractor_simulation</span> function has not been changed since it was introduced in v2.0.
+[^1]: Although this code chunk was run live on the last compile for this tutorial, using v2.7.0 of wispack, the <span class = "function">attractor_simulation</span> function has not been changed since it was introduced in v2.0.
 
 ```{r sim_data_function}
 # Load wispack 
@@ -268,7 +268,7 @@ For wisp modelling, wispack comes with a ready-made function for benchmarking at
 
 Let's do a demo run of the function with only $100$ bootstraps, so we can see the output of the function.[^2]
 
-[^2]: As noted above for the run of the <span class = "function">attractor_simulation</span> function, although this code chunk was run live on the last compile for this tutorial, using v2.4 of wispack, the <span class = "function">model_attractor_simulation_wisp</span> function has not been changed since it was introduced in v2.0. Although the <span class = "function">wisp</span> function itself has changed, the results of this code chunk are still extremely close to the original compile of this tutorial using v2.0.
+[^2]: As noted above for the run of the <span class = "function">attractor_simulation</span> function, although this code chunk was run live on the last compile for this tutorial, using v2.7.0 of wispack, the <span class = "function">model_attractor_simulation_wisp</span> function has changed since it was introduced in v2.0 only to pass the <span class = "code_variable">LRO_cost</span> setting through to <span class = "function">wisp</span>. Its default, <span class = "code_variable">"none"</span>, skips the LRO grid search, which v2.0 did not have. Although the <span class = "function">wisp</span> function itself has changed, the results of this code chunk are still extremely close to the original compile of this tutorial using v2.0.
 
 ```{r test_model_wisp}
 wisp_results <- model_attractor_simulation_wisp(
@@ -579,14 +579,16 @@ py_install(
   )
 ```
 
-With a virtual Python environment set up, we can now install and load ELLA. Note that we are using the original ELLA version (branch <span class = "function">ella1</span>), not the most current.[^4]
+With a virtual Python environment set up, we can now install and load ELLA. Note that we are using the original ELLA version (commit 50bdfb6, from the former <span class = "function">ella1</span> branch), not the most current.[^4]
 
-[^4]: Even so, any changes to this branch may break future runs of this code. The latest version of this tutorial, from July 3 2026, used a git clone made January 29 of 2026.
+[^4]: The <span class = "function">ella1</span> branch has since been removed from the ELLA repository, but the commit used here, 50bdfb6 (June 15, 2025), is still in the repository's history. The latest version of this tutorial, from December 11 2026, used a copy of that commit made January 18 of 2026, with one local change: line 928 of ELLA.py takes element <span class = "code_variable">[0]</span> of <span class = "code_variable">np.random.uniform(low=0.0, high=0.5, size=1)</span>, so that the p-value assigned there is a single number rather than a one-element array.
 
 ```{r ELLA_install}
 # Install ELLA, in bash (terminal):
-# git clone --branch ella1 https://github.com/jadexq/ELLA.git
+# git clone https://github.com/jadexq/ELLA.git
 # cd ELLA
+# git checkout 50bdfb6
+# ... then make the one-line change to ELLA/ELLA.py described in the footnote above
 # pip install .
 
 # import ELLA module
@@ -1022,7 +1024,7 @@ results <- run_attractor_sim_benchmarks(
 
 The results of this run are provided with wispack:[^5]
 
-[^5]: These were run with v2.0 of wispack for the original publication of the [paper](https://doi.org/10.1093/nar/gkag466) introducing wispack and wisps. Subsequent reruns of these benchmarks may produce different results, depending on changes to wispack, ELLA1, and DESeq2. Actually, the current version of wispack, v2.4, is approximately three times faster than v2.0, thanks to code optimization. So, the run times for wispack would be notably faster than those listed here.
+[^5]: These were run with v2.0 of wispack for the original publication of the [paper](https://doi.org/10.1093/nar/gkag466) introducing wispack and wisps. Subsequent reruns of these benchmarks may produce different results, depending on changes to wispack, ELLA1, and DESeq2. Actually, v2.4 of wispack was approximately three times faster than v2.0, thanks to code optimization. So, the run times for wispack would be notably faster than those listed here.
 
 ```{r load_benchmark_results}
 benchmark_results <- read.csv(

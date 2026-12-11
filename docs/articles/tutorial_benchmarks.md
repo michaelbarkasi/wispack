@@ -840,14 +840,16 @@ py_install(
 ```
 
 With a virtual Python environment set up, we can now install and load
-ELLA. Note that we are using the original ELLA version (branch ella1),
-not the most current.[^4]
+ELLA. Note that we are using the original ELLA version (commit 50bdfb6,
+from the former ella1 branch), not the most current.[^4]
 
 ``` r
 
 # Install ELLA, in bash (terminal):
-# git clone --branch ella1 https://github.com/jadexq/ELLA.git
+# git clone https://github.com/jadexq/ELLA.git
 # cd ELLA
+# git checkout 50bdfb6
+# ... then make the one-line change to ELLA/ELLA.py described in the footnote above
 # pip install .
 
 # import ELLA module
@@ -1480,30 +1482,35 @@ benchmark, a thousand bootstraps were done per model, in parallel across
 a hundred cores, leading to the ten-fold increase in computation time.
 
 [^1]: Although this code chunk was run live on the last compile for this
-    tutorial, using v2.4 of wispack, the attractor_simulation function
+    tutorial, using v2.7.0 of wispack, the attractor_simulation function
     has not been changed since it was introduced in v2.0.
 
 [^2]: As noted above for the run of the attractor_simulation function,
     although this code chunk was run live on the last compile for this
-    tutorial, using v2.4 of wispack, the model_attractor_simulation_wisp
-    function has not been changed since it was introduced in v2.0.
-    Although the wisp function itself has changed, the results of this
-    code chunk are still extremely close to the original compile of this
-    tutorial using v2.0.
+    tutorial, using v2.7.0 of wispack, the
+    model_attractor_simulation_wisp function has changed since it was
+    introduced in v2.0 only to pass the LRO_cost setting through to
+    wisp. Its default, “none”, skips the LRO grid search, which v2.0 did
+    not have. Although the wisp function itself has changed, the results
+    of this code chunk are still extremely close to the original compile
+    of this tutorial using v2.0.
 
 [^3]: This code chunk was last run on July 3, 2026. Any updates to
     DESeq2 after this date may impact any subsequent reruns of the
     related code, e.g., the code chunk named test_model_deseq2.
 
-[^4]: Even so, any changes to this branch may break future runs of this
-    code. The latest version of this tutorial, from July 3 2026, used a
-    git clone made January 29 of 2026.
+[^4]: The ella1 branch has since been removed from the ELLA repository,
+    but the commit used here, 50bdfb6 (June 15, 2025), is still in the
+    repository’s history. The latest version of this tutorial, from
+    December 11 2026, used a copy of that commit made January 18 of
+    2026, with one local change: line 928 of ELLA.py takes element \[0\]
+    of np.random.uniform(low=0.0, high=0.5, size=1), so that the p-value
+    assigned there is a single number rather than a one-element array.
 
 [^5]: These were run with v2.0 of wispack for the original publication
     of the [paper](https://doi.org/10.1093/nar/gkag466) introducing
     wispack and wisps. Subsequent reruns of these benchmarks may produce
     different results, depending on changes to wispack, ELLA1, and
-    DESeq2. Actually, the current version of wispack, v2.4, is
-    approximately three times faster than v2.0, thanks to code
-    optimization. So, the run times for wispack would be notably faster
-    than those listed here.
+    DESeq2. Actually, v2.4 of wispack was approximately three times
+    faster than v2.0, thanks to code optimization. So, the run times for
+    wispack would be notably faster than those listed here.

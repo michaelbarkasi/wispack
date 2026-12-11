@@ -226,7 +226,7 @@ transform this data into simulations with known (stipulated) DE genes,
 SVGs, FSEs, and inter-replicate variation. Wispack provides the function
 <span class="function">attractor_simulation</span> for this purpose.
 Let’s load wispack and run this function once to see how it works.<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content='&lt;p&gt;Although this code chunk was run live on the last
-compile for this tutorial, using v2.4 of wispack, the &lt;span class="function"&gt;attractor_simulation&lt;/span&gt; function has not been
+compile for this tutorial, using v2.7.0 of wispack, the &lt;span class="function"&gt;attractor_simulation&lt;/span&gt; function has not been
 changed since it was introduced in v2.0.&lt;/p&gt;'><sup>1</sup></a></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Load wispack </span></span>
@@ -441,10 +441,11 @@ effect sizes.</p>
 <p>Let’s do a demo run of the function with only <span class="math inline">100</span> bootstraps, so we can see the output of
 the function.<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content='&lt;p&gt;As noted above for the run of the &lt;span class="function"&gt;attractor_simulation&lt;/span&gt; function, although this
 code chunk was run live on the last compile for this tutorial, using
-v2.4 of wispack, the &lt;span class="function"&gt;model_attractor_simulation_wisp&lt;/span&gt; function has not
-been changed since it was introduced in v2.0. Although the &lt;span class="function"&gt;wisp&lt;/span&gt; function itself has changed, the results of
-this code chunk are still extremely close to the original compile of
-this tutorial using v2.0.&lt;/p&gt;'><sup>2</sup></a></p>
+v2.7.0 of wispack, the &lt;span class="function"&gt;model_attractor_simulation_wisp&lt;/span&gt; function has
+changed since it was introduced in v2.0 only to pass the &lt;span class="code_variable"&gt;LRO_cost&lt;/span&gt; setting through to &lt;span class="function"&gt;wisp&lt;/span&gt;. Its default, &lt;span class="code_variable"&gt;“none”&lt;/span&gt;, skips the LRO grid search, which
+v2.0 did not have. Although the &lt;span class="function"&gt;wisp&lt;/span&gt;
+function itself has changed, the results of this code chunk are still
+extremely close to the original compile of this tutorial using v2.0.&lt;/p&gt;'><sup>2</sup></a></p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wisp_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/model_attractor_simulation_wisp.html">model_attractor_simulation_wisp</a></span><span class="op">(</span></span>
 <span>    sim      <span class="op">=</span> <span class="va">test_sim</span>,</span>
@@ -836,13 +837,22 @@ benchmarking pipeline with the reticulate package:</p>
 <span>    pip <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <p>With a virtual Python environment set up, we can now install and load
-ELLA. Note that we are using the original ELLA version (branch <span class="function">ella1</span>), not the most current.<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content="&lt;p&gt;Even so, any changes to this branch may break future
-runs of this code. The latest version of this tutorial, from July 3
-2026, used a git clone made January 29 of 2026.&lt;/p&gt;"><sup>4</sup></a></p>
+ELLA. Note that we are using the original ELLA version (commit 50bdfb6,
+from the former <span class="function">ella1</span> branch), not the
+most current.<a class="footnote-ref" tabindex="0" data-bs-toggle="popover" data-bs-content='&lt;p&gt;The &lt;span class="function"&gt;ella1&lt;/span&gt; branch has since
+been removed from the ELLA repository, but the commit used here, 50bdfb6
+(June 15, 2025), is still in the repository’s history. The latest
+version of this tutorial, from December 11 2026, used a copy of that
+commit made January 18 of 2026, with one local change: line 928 of
+ELLA.py takes element &lt;span class="code_variable"&gt;[0]&lt;/span&gt; of &lt;span class="code_variable"&gt;np.random.uniform(low=0.0, high=0.5,
+size=1)&lt;/span&gt;, so that the p-value assigned there is a single number
+rather than a one-element array.&lt;/p&gt;'><sup>4</sup></a></p>
 <div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install ELLA, in bash (terminal):</span></span>
-<span><span class="co"># git clone --branch ella1 https://github.com/jadexq/ELLA.git</span></span>
+<span><span class="co"># git clone https://github.com/jadexq/ELLA.git</span></span>
 <span><span class="co"># cd ELLA</span></span>
+<span><span class="co"># git checkout 50bdfb6</span></span>
+<span><span class="co"># ... then make the one-line change to ELLA/ELLA.py described in the footnote above</span></span>
 <span><span class="co"># pip install .</span></span>
 <span></span>
 <span><span class="co"># import ELLA module</span></span>
@@ -1308,9 +1318,9 @@ Results
 publication of the &lt;a href="https://doi.org/10.1093/nar/gkag466" class="external-link"&gt;paper&lt;/a&gt; introducing wispack
 and wisps. Subsequent reruns of these benchmarks may produce different
 results, depending on changes to wispack, ELLA1, and DESeq2. Actually,
-the current version of wispack, v2.4, is approximately three times
-faster than v2.0, thanks to code optimization. So, the run times for
-wispack would be notably faster than those listed here.&lt;/p&gt;'><sup>5</sup></a></p>
+v2.4 of wispack was approximately three times faster than v2.0, thanks
+to code optimization. So, the run times for wispack would be notably
+faster than those listed here.&lt;/p&gt;'><sup>5</sup></a></p>
 <div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">benchmark_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
