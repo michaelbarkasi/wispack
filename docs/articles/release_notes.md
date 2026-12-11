@@ -44,6 +44,15 @@
   in the tutorials, and shipped in inst/extdata, come from manual CCFv3
   registration rather than from this function, so no tutorial output
   changed.
+- Fixed compilation against RcppEigen 0.5 (Eigen 5), which removed
+  Eigen::all: the one use is now Eigen::indexing::all, which works with
+  both Eigen 3.4 and Eigen 5. Also fixed a crash that Eigen 5 would
+  otherwise cause in every fit: Eigen 5’s setZero() clears a vector’s
+  memory directly when it judges the element type safe to, which for
+  Stan’s autodiff variables leaves null pointers. The one vector of
+  autodiff variables that was zeroed this way is now set with
+  setConstant() instead. Builds against either Eigen version give
+  bit-identical fits.
 - Updated a stale path to the ELLA source in the benchmarks tutorial’s
   Python setup chunk, which had stopped the tutorial from rendering.
 

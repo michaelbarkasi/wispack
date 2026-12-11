@@ -584,7 +584,7 @@ void wspc::estimate_change_points() {
         
         // Extract good column numbers 
         IntegerVector good_col_idx = Rwhich(good_col);
-        eMat count_masked_array_good = count_masked_array(Eigen::all, to_iVec(good_col_idx));
+        eMat count_masked_array_good = count_masked_array(Eigen::indexing::all, to_iVec(good_col_idx));
         
         // Estimate change points from masked count series
         IntegerMatrix found_cp_good = LROcp_array(
@@ -755,7 +755,7 @@ sVec wspc::compute_warped_mc(
     eVec weight_row = sc.weights.row(r).transpose();
     // Compute unwarped model component value  
     sVec mc_vec(bktp);
-    mc_vec.setZero();
+    mc_vec.setConstant(sdouble(0.0)); // not setZero(): Eigen 5 zeroes the bytes with memset, leaving null Stan vars
     for (int bt = 0; bt < bktp; bt++) {
       for (int t = 0; t < n_.treatments; t++) {
         mc_vec(bt) += weight_row(t) * parameters(beta_idx[mc][sc.cxt[r]][sc.sps[r]][bt*n_.treatments + t]);
