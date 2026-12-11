@@ -547,7 +547,7 @@ py_install(c(
   "ipdb",
   "rpy2"
 ), pip = TRUE)
-my_ELLA_dir <- "/Users/michaelbarkasi/projects_Oviedo_lab/_molecular_mechanisms_of_ACx_lateralization/paper_WSPmm_method/wspmm_methods/ELLA/ELLA"
+my_ELLA_dir <- "/Users/michaelbarkasi/projects_Oviedo_lab/project_molecular_mechanisms_of_ACx_lateralization/paper_WSPmm_method/wspmm_methods/ELLA/ELLA"
 #my_ELLA_dir <- "/Users/michaelbarkasi/git_repos/ELLA/ELLA"
 ```
 ```{r Python_setup_demo, eval = FALSE}
