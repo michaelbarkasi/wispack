@@ -120,7 +120,7 @@ Top-level overview of wisp modeling pipeline.
 Full modeling pipeline for wisp. Boxes represent variables in the model, or operations performed on variables. Arrows represent input-output relationships between these variables and operations.
 </p>
 </div>
-<p>Unlike standard linear modeling packages in R which require a model formula, <span class="function">wisp</span> merely needs the data. For example, the quick-start demo (which uses data from mice on <span class="gene">RORB</span> expression across the laminar axis of the primary somatosensory cortex) runs the following code:</p>
+<p>Unlike standard linear modeling packages in R which require a model formula, <span class="function">wisp</span> merely needs the data. For example, the quick-start demo (which uses data from mice on <span class="gene">RORB</span> expression across the laminar axis of the primary somatosensory cortex) runs the following code. The demo data are already in laminar coordinates: they were preprocessed in June 2025 with an earlier version of the coordinate transform and are not reprocessed here. Since then, v2.7.0 changed how <span class="function">cortical_coordinate_transform</span> flattens the laminar curve and sets layer boundaries (see the <a href="https://michaelbarkasi.github.io/wispack/articles/release_notes.html">release notes</a>), so running the current function on the raw data would place some cells in slightly different laminar bins.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set random seed for reproducibility</span></span>
 <span><span class="va">ran.seed</span> <span class="op">&lt;-</span> <span class="fl">123</span></span>

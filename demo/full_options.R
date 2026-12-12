@@ -23,6 +23,8 @@ if (sys_name == "Darwin" || sys_name == "Linux") {
 
 # Load demo data
 # ... from horizontal (axial) slice of mouse cortex, primary somatosensory cortex (L1 removed)
+# ... Already in laminar coordinates: preprocessed in June 2025 with an earlier version of the
+# ... coordinate transform (before v2.7.0 changed cortical_coordinate_transform), not rerun here
 data_path <- system.file(
     "extdata", 
     "S1_laminar_countdata_demo.csv.gz", 
@@ -38,6 +40,7 @@ countdata <- read.csv(data_path)
 # ... Not used to fit model; used only for comparison
 # ... Numbers represent the lower boundary of each layer, in bins
 # ... Higher numbers closer to cortical surface
+# ... Bin numbers were computed with the same earlier version of the coordinate transform
 boundary_path <- system.file(
     "extdata", 
     "S1_layer_boundary_bins.csv", 

@@ -167,8 +167,10 @@ how <span class="function">cortical_coordinate_transform</span> flattens
 the laminar curve and sets layer boundaries (see the <a href="release_notes.html">release notes</a>), so running the current
 function on the raw data would place some cells in slightly different
 laminar bins. The layer boundaries used below come from the CCFv3
-registration, not from <span class="function">cortical_coordinate_transform</span>. Let’s set up a
-wisp model for it.</p>
+registration, but their bin numbers, like the cells’ laminar
+coordinates, were computed with that earlier version of the transform,
+so they would also change slightly. Let’s set up a wisp model for
+it.</p>
 <h3>
 Data format
 </h3>

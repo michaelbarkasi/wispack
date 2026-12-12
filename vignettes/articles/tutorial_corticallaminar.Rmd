@@ -41,7 +41,7 @@ Note that the laminar axis is encoded as $y$, with 0 being the bottom of L6b, 10
 
 <h2>Model setup</h2>
 
-Wispack contains a csv file with the results of this coordinate transformation applied to the raw data. This file was made in June 2025 with an earlier version of the transform, and the tutorials read it as is rather than rerunning the preprocessing. Since then, v2.7.0 changed how <span class = "function">cortical_coordinate_transform</span> flattens the laminar curve and sets layer boundaries (see the [release notes](release_notes.html)), so running the current function on the raw data would place some cells in slightly different laminar bins. The layer boundaries used below come from the CCFv3 registration, not from <span class = "function">cortical_coordinate_transform</span>. Let's set up a wisp model for it. 
+Wispack contains a csv file with the results of this coordinate transformation applied to the raw data. This file was made in June 2025 with an earlier version of the transform, and the tutorials read it as is rather than rerunning the preprocessing. Since then, v2.7.0 changed how <span class = "function">cortical_coordinate_transform</span> flattens the laminar curve and sets layer boundaries (see the [release notes](release_notes.html)), so running the current function on the raw data would place some cells in slightly different laminar bins. The layer boundaries used below come from the CCFv3 registration, but their bin numbers, like the cells' laminar coordinates, were computed with that earlier version of the transform, so they would also change slightly. Let's set up a wisp model for it. 
 
 <h3>Data format</h3>
 

@@ -69,7 +69,7 @@ Full modeling pipeline for wisp. Boxes represent variables in the model, or oper
 
 </div>
 
-Unlike standard linear modeling packages in R which require a model formula, <span class="function">wisp</span> merely needs the data. For example, the quick-start demo (which uses data from mice on <span class="gene">RORB</span> expression across the laminar axis of the primary somatosensory cortex) runs the following code:
+Unlike standard linear modeling packages in R which require a model formula, <span class="function">wisp</span> merely needs the data. For example, the quick-start demo (which uses data from mice on <span class="gene">RORB</span> expression across the laminar axis of the primary somatosensory cortex) runs the following code. The demo data are already in laminar coordinates: they were preprocessed in June 2025 with an earlier version of the coordinate transform and are not reprocessed here. Since then, v2.7.0 changed how <span class="function">cortical_coordinate_transform</span> flattens the laminar curve and sets layer boundaries (see the [release notes](https://michaelbarkasi.github.io/wispack/articles/release_notes.html)), so running the current function on the raw data would place some cells in slightly different laminar bins.
 
 ``` r
 # Set random seed for reproducibility

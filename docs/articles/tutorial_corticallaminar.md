@@ -73,8 +73,10 @@ layer boundaries (see the [release
 notes](https://michaelbarkasi.github.io/wispack/articles/release_notes.md)),
 so running the current function on the raw data would place some cells
 in slightly different laminar bins. The layer boundaries used below come
-from the CCFv3 registration, not from cortical_coordinate_transform.
-Let’s set up a wisp model for it.
+from the CCFv3 registration, but their bin numbers, like the cells’
+laminar coordinates, were computed with that earlier version of the
+transform, so they would also change slightly. Let’s set up a wisp model
+for it.
 
 ### Data format
 

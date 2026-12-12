@@ -49,9 +49,10 @@ tutorial](https://michaelbarkasi.github.io/wispack/articles/tutorial_stats.md);
 we’ll also grab the layer-boundary points from the
 [CCFv3](https://doi.org/10.1016/j.cell.2020.04.007) registration here,
 for use below in the rate-count plots. (As noted in the RORB tutorial,
-the demo data were put into laminar coordinates in June 2025 with an
-earlier version of the coordinate transform, and are not reprocessed
-here.) Fitting takes a few minutes, owing to the bootstraps:
+the demo data and the layer-boundary bins were put into laminar
+coordinates in June 2025 with an earlier version of the coordinate
+transform, and are not reprocessed here.) Fitting takes a few minutes,
+owing to the bootstraps:
 
 ``` r
 

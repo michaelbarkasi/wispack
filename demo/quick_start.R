@@ -10,6 +10,8 @@ library(wispack)
 # Load demo data
 # ... same rows as S1_laminar_countdata_demo.csv (used in demo/full_options.R), just renamed to
 # ... wisp()'s default variable names (species, ran) so no data.variables list is needed below
+# ... Already in laminar coordinates: preprocessed in June 2025 with an earlier version of the
+# ... coordinate transform (before v2.7.0 changed cortical_coordinate_transform), not rerun here
 countdata <- read.csv(
   system.file(
       "extdata",

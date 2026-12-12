@@ -120,8 +120,11 @@ This preprocessing was done in October 2025 with an earlier version of
 the transform and is not rerun here; v2.7.0 changed how <span class="function">cortical_coordinate_transform</span> flattens the
 laminar curve and sets layer boundaries (see the <a href="release_notes.html">release notes</a>), so running the current
 function on the raw data would place some cells in slightly different
-laminar bins. As with all data appropriate for wispack, and in line with
-well-known modeling functions in R (e.g., <a href="https://cran.r-project.org/web/packages/lme4/index.html" class="external-link"><span class="function">lme4::lmer</span></a> and <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html" class="external-link"><span class="function">stats::lm</span></a>), the data must be in long format.
+laminar bins. The same goes for the layer-boundary bins loaded below:
+the boundaries come from the CCFv3 registration, but their bin numbers
+were computed with that earlier version of the transform. As with all
+data appropriate for wispack, and in line with well-known modeling
+functions in R (e.g., <a href="https://cran.r-project.org/web/packages/lme4/index.html" class="external-link"><span class="function">lme4::lmer</span></a> and <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html" class="external-link"><span class="function">stats::lm</span></a>), the data must be in long format.
 That is, each row must correspond to a single observation, which when
 modeling spatial transcriptomics data will typically be a count of
 transcripts from an RNA species in a single cell, holding all covariates
