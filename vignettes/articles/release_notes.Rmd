@@ -15,6 +15,10 @@ date: "`r wispack:::.wisp_build_stamp('release_notes')`"
 - Ensure nested loops for matrix operations have the major axis (column) on outside. 
 - Extracellular (out-of-soma) transcripts do not follow a Poisson distribution, and so any attempt to model them with wisp needs to account for this. 
 
+## Unreleased changes (since 2.7.0)
+
+- Fixed the observed-count dots of time-series plots (<span class = "function">plot</span> with <span class = "code_variable">type = "timeseries"</span>) for the reference group of the splitting factor. Each dot is the mean observed count over a block's bins, but for the reference group's last block those bins started at the other group's fitted transition point instead of its own. The dot therefore averaged in bins from the block before, or left out some of its own, depending on which group's transition point was lower. The size of the error depends on how far apart the two transition points are and how thin the last block is. Only those dots were wrong: the plotted lines, the other dots, and all fits, estimates, confidence intervals and p-values are unaffected. Plots split by a factor and made with version 2.7.0 or earlier should be redrawn if their dots matter; no refit is needed.
+
 ## Version 2.7.0 (December 11, 2026)
 
 This release changes the laminar bins that <span class = "function">cortical_coordinate_transform</span> assigns, so results built on it should be regenerated.

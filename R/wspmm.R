@@ -2457,8 +2457,8 @@ plot.wisp <- function(x, type = "ratecount", print.plots = TRUE, verbose = TRUE,
                   else {tp <- split_lvl_ref_tpoints[tsi]}
                   these_bins <- seq(1, floor(tp))
                 } else if (b == n_b) {
-                  if (n_b == 2) {these_bins <- seq(ceiling(split_lvl_trt_tpoints[tsi]), max_bin)}
-                  else {these_bins <- seq(ceiling(split_lvl_trt_tpoints[tsi, b-1]), max_bin)}
+                  if (n_b == 2) {these_bins <- seq(ceiling(split_lvl_ref_tpoints[tsi]), max_bin)}
+                  else {these_bins <- seq(ceiling(split_lvl_ref_tpoints[tsi, b-1]), max_bin)}
                 } else {
                   these_bins <- seq(ceiling(split_lvl_ref_tpoints[tsi, b-1]), floor(split_lvl_ref_tpoints[tsi, b]))
                 } 

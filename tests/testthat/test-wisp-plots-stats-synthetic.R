@@ -137,3 +137,55 @@ test_that("confint(model) runs on the synthetic fixture", {
   expect_true(is.matrix(ci_90))
   expect_equal(nrow(ci_90), nrow(model$stats$parameters))
 })
+
+test_that("time-series dots average each group's counts over that group's own blocks", {
+  # Two groups whose single transition point sits at clearly different bins, so that using one group's transition
+  # point for the other group's dots changes them
+  withr_set_seed(1)
+  grid       <- expand.grid(bin = 1:20, age = c(12, 18), hemisphere = c("left", "right"), ran = c("r1", "r2"), rep = 1:6)
+  true_tp    <- ifelse(grid$hemisphere == "left", 6, 13)
+  grid$count <- rpois(nrow(grid), ifelse(grid$bin <= true_tp, 3, 12))
+  split_model <- wisp(
+    count.data     = data.frame(
+      bin = grid$bin, count = grid$count, age = grid$age, hemisphere = as.character(grid$hemisphere),
+      ran = grid$ran, species = "demoGene", context = "demoContext"
+    ),
+    variables      = list(timeseries = "age", fixedeffects = c("hemisphere", "age")),
+    model.settings = list(LRO_cost = "none"),
+    plot.settings  = list(print.plots = FALSE),
+    fit_only       = TRUE,
+    verbose        = FALSE
+  )
+
+  # Fitted transition points of each treatment (rows) at each block boundary (columns), directly from the model
+  wm      <- split_model$weight.matrix
+  tp_idx  <- split_model$param.idx0$beta[[3]][[1]][[1]] + 1
+  tpoints <- wm %*% matrix(split_model$fitted.parameters[tp_idx], nrow = nrow(wm))
+  n_block <- ncol(tpoints) + 1
+  expect_gt(n_block, 1)
+
+  # Row of each hemisphere x age group; a treatment's components are its non-reference levels
+  comps  <- split_model$treatment$components
+  row_of <- function(hemisphere, age) {
+    which(vapply(comps, function(x) ("right" %in% x) == (hemisphere == "right") && ("18" %in% x) == (age == 18), logical(1)))
+  }
+  bins_of <- function(row, b) {
+    from <- if (b == 1) 1 else ceiling(tpoints[row, b - 1])
+    to   <- if (b == n_block) 20 else floor(tpoints[row, b])
+    seq(from, to)
+  }
+  # The hemispheres' last blocks must start at different bins, or this test could not tell them apart
+  expect_false(identical(bins_of(row_of("left", 12), n_block), bins_of(row_of("right", 12), n_block)))
+
+  dots <- plot(split_model, type = "timeseries", splitting_factor = "hemisphere", species = "demoGene",
+               print.plots = FALSE, verbose = FALSE)$plot_pred_context_demoContext_timeseries_demoGene$data
+  observed <- split_model$count.data.summed
+  expect_equal(nrow(dots), 2 * 2 * n_block * 3) # hemisphere x age x block x (two random-effect levels and "none")
+  expected <- vapply(seq_len(nrow(dots)), function(i) {
+    row  <- row_of(dots$splitting_factor[i], dots$timeseries[i])
+    bins <- bins_of(row, as.integer(sub("Block ", "", dots$block[i])))
+    rows <- observed$treatment == split_model$treatment$names[row] & observed$ran == dots$ran[i] & observed$bin %in% bins
+    mean(observed$count[rows], na.rm = TRUE)
+  }, numeric(1))
+  expect_equal(dots$count, expected)
+})
