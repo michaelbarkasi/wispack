@@ -148,25 +148,32 @@ wisp(
 
 - plot.settings:
 
-  List, settings for plots to make. Besides controlling the live preview
-  plots printed during this fit, most of these (all but `print.plots`)
-  are also stored on the returned model and used as the defaults for
+  List, settings for how plots look. They control the preview plots
+  printed during this fit, and (all but `print.plots`) are stored on the
+  returned model as the defaults for
   [`plot.wisp`](https://michaelbarkasi.github.io/wispack/reference/plot.wisp.md)
-  (e.g. `plot(model, type = "ratecount")`) when re-plotting it later,
-  unless overridden there. Settings, including:
+  (e.g. `plot(model, type = "ratecount")`) when re-plotting it later.
+  Every setting here is also an argument of
+  [`plot.wisp`](https://michaelbarkasi.github.io/wispack/reference/plot.wisp.md),
+  under the same name and with the same meaning, so any of them can be
+  overridden for a single plot. Settings:
 
   - `print.plots` = TRUE: Logical indicating whether to print plots as
     they are produced during the model fit.
 
-  - `dim.bounds` = Vector of bins; if non-empty, rate-count plots will
-    plot vertical dot-dashed lines as these coordinates to indicate a
-    prior-known boundary along the spatial dimension. Note that these
-    values are not used in any way during the model fit itself.
+  - `dim.boundaries` = NULL: Vector of bins; if non-empty, rate-count
+    plots will plot vertical dot-dashed lines at these coordinates to
+    indicate a prior-known boundary along the spatial dimension,
+    labelled with the vector's names if it has any. Note that these
+    values are not used in any way during the model fit itself. (Before
+    version 2.7.1 this setting was named `dim.bounds`; that name is
+    still accepted, and the returned model's `plot.settings` carries the
+    value under both names.)
 
-  - `log.scale` = False: Logical indicating whether plots should show
+  - `log.scale` = FALSE: Logical indicating whether plots should show
     the log of expression-rate values (plus 1).
 
-  - `splitting_factor` = c(): Name of a fixed-effect factor. Must be
+  - `splitting_factor` = NULL: Name of a fixed-effect factor. Must be
     either empty or length 1. If provided, rate-count and time-series
     plots will determine the color hue of treatment levels by the value
     of this fixed-effect in that level. Within splitting factor levels,
@@ -183,11 +190,32 @@ wisp(
     expression rates for both individual samples and predictions free of
     individual effects.
 
-  - `splitting_factor_colors` = c(120, 240): Vector of two integers
+  - `splitting_factor_colors` = c(120, 240): Vector of two numbers
     (range 0:360) giving the hue of each level of the splitting factor.
 
-  - `label_size`, `title_size`, `axis_size`, `legend_size`,
-    `count_size`: Controls for plot element sizes.
+  - `colors` = NULL: Named list of colors for the plotted data, e.g.
+    `list(treatment = c(ref = "black", right = "firebrick"))`, with one
+    color per level of what is being colored. See the "Colors" section
+    of
+    [`plot.wisp`](https://michaelbarkasi.github.io/wispack/reference/plot.wisp.md).
+
+  - `plot_title`, `x_label`, `y_label` = NULL: Text to use in place of
+    the built-in plot titles and axis labels; a single string (used on
+    every plot), or a vector named by plot. See the "Titles and axis
+    labels" section of
+    [`plot.wisp`](https://michaelbarkasi.github.io/wispack/reference/plot.wisp.md).
+
+  - `y.lim` = NULL: Vector of two numbers giving the y-axis limits of
+    rate-count plots; automatic if NULL.
+
+  - `title_size` = 20, `axis_size` = 12, `legend_size` = 10: Text sizes
+    (in points) of plot titles, of axis titles and tick labels, and of
+    legends.
+
+  - `label_size` = NA: Size of the text labelling dimension boundaries.
+    If NA, it follows `axis_size`.
+
+  - `count_size` = 1.5: Size of the points showing observed counts.
 
   - `count_jitter` = 0.5: Scale of jitter to apply when plotting data
     for a given input.

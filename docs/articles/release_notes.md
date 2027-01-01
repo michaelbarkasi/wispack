@@ -26,6 +26,87 @@
   distribution, and so any attempt to model them with wisp needs to
   account for this.
 
+## Version 2.7.1 (December 31, 2026)
+
+No fits, estimates, confidence intervals or p-values change in this
+version; it concerns plots only.
+
+- Fixed the observed-count dots of time-series plots (plot with type =
+  “timeseries”) for the reference group of the splitting factor. Each
+  dot is the mean observed count over a block’s bins, but for the
+  reference group’s last block those bins started at the other group’s
+  fitted transition point instead of its own. The dot therefore averaged
+  in bins from the block before, or left out some of its own, depending
+  on which group’s transition point was lower. The size of the error
+  depends on how far apart the two transition points are and how thin
+  the last block is. Only those dots were wrong: the plotted lines, the
+  other dots, and all fits, estimates, confidence intervals and p-values
+  are unaffected. Plots split by a factor and made with version 2.7.0 or
+  earlier should be redrawn if their dots matter; no refit is needed.
+- Plot appearance can now be set when plotting, not only when fitting.
+  Every element of wisp’s plot.settings is now also an argument of plot
+  for wisp models, under the same name and with the same meaning, and
+  every appearance argument of plot can be set in plot.settings. The
+  model’s own plot.settings are the defaults, so re-plotting a model
+  looks as it did during the fit unless an argument says otherwise.
+  Previously the text sizes, point size, jitter and color hues could
+  only be set at fit time (or by editing model\$plot.settings by hand).
+- New settings, available in both places:
+  - plot_title, x_label and y_label replace the built-in plot title and
+    axis labels. A single string is used on every plot the call returns;
+    a character vector named by plot (the names of the returned list)
+    sets them one by one.
+  - colors sets the colors of the plotted data. It is a named list
+    saying what to color, with one color per level: treatment
+    (rate-count plots), species (the reference-level rate-count plot),
+    block (time-series plots), parameter (parameter plots; rate, point
+    and slope), method and nll (MCMC plots), walks, histogram (effect
+    distributions) and boundary (boundary lines). For example, colors =
+    list(treatment = c(ref = “black”, right = “firebrick”)). Colors
+    given by name leave the other levels at their defaults; colors given
+    without names must number one per level. A plain character vector is
+    a shorthand for the main group of the plot being made.
+  - y.lim, previously an argument of rate-count plots only, can now also
+    be set in plot.settings.
+  - label_size now sets the size of the text labelling dimension
+    boundaries. It was accepted before but had no effect; its default
+    (NA) keeps that text following axis_size, as it always has.
+- The setting for dimension boundaries now has one name, dim.boundaries,
+  in both plot.settings and plot. It was dim.bounds in plot.settings and
+  dim.boundaries in plot. The old name is still accepted in both places,
+  models fitted with earlier versions still plot with their stored
+  boundaries, and a fitted model’s plot.settings carries the value under
+  both names.
+- Changed how plot treats arguments it cannot use. An argument that the
+  chosen type does not take is an error that names the argument and the
+  type. An appearance setting that the chosen type does not use (for
+  example CI_style with type = “parameters”) is now ignored with a
+  warning; it used to be an “unused argument” error.
+- Fixed the reference-level rate-count plot (the first plot returned by
+  type = “ratecount” when all species are plotted), which drew the
+  points and dashed lines of the individual random-effect levels only
+  when those levels happened to be named 1, 2, 3 and so on. They are now
+  drawn whatever the levels are called. Plots of models whose
+  random-effect levels are numbered from 1, as in the tutorials, show
+  the same points and lines as before.
+- Reorganized the plotting code (now in R/wisp_plots.R) without changing
+  what it draws. Given the same arguments, on four test models and on
+  six models fitted for the tutorials, the new code returned plots with
+  the same names, data, labels and rendered images as version 2.7.0, and
+  left the random-number stream in the same state, in every one of 348
+  calls (1,568 plots), apart from the reference-level fix above.
+- Plot objects no longer carry a copy of the fitted model. A ggplot
+  object keeps the environment it was built in, and the plots used to be
+  built inside functions that also held the model, so every saved or
+  cached plot took the model with it. Plots are now built by functions
+  that hold only the data being drawn. Measured as uncompressed saved
+  size on the model fitted in this site’s plotting tutorial (99 MB): the
+  rate-count plots of all genes went from 222 MB to 13 MB, the
+  decomposed rate-count plots of one gene from 1,037 MB to 22 MB, and
+  the time-series plots from 203 MB to 3.6 MB. Across the six tutorial
+  models tested, what plot returns is between 3 and 96 times smaller.
+  wisp still does not store plots on the returned model.
+
 ## Version 2.7.0 (December 11, 2026)
 
 This release changes the laminar bins that cortical_coordinate_transform
@@ -300,6 +381,60 @@ assigns, so results built on it should be regenerated.
   the last two function names in the package that looked like (but never
   were) S3 methods for a wisp generic (wisp() is the model-fitting
   function itself, not a generic, and never will be one).
+
+The following changes were also part of version 2.6.0, but were left out
+of these notes until version 2.7.1:
+
+- **Breaking API change**: six more exported functions were renamed from
+  dotted names to snake_case, for the same reason as wisp_warp and
+  wisp_sigmoid above (a dotted name reads as an S3 method). Arguments
+  and behavior are unchanged:
+  - analyze.residuals → analyze_residuals
+  - sample.stats → sample_stats
+  - create.count.data.WSPmm → create_count_data_WSPmm
+  - create.count.data.WSPmm.allen → create_count_data_WSPmm_allen
+  - demo.warp.plots → demo_warp_plots
+  - demo.sigmoid.plots → demo_sigmoid_plots
+- **Breaking change**: wisp no longer returns a plots element. It used
+  to store every plot made during the fit, which dominated the size of
+  the returned model: on the liver radial zonation tutorial’s fit (276
+  parameters, 1000 bootstraps), the model was 1,610 MB, of which 1,588
+  MB was plots; without it the same model is 22 MB. The preview plots
+  are still printed during the fit (if plot.settings\$print.plots is
+  set). To get plot objects, call plot on the fitted model,
+  e.g. plot(model, type = “ratecount”) in place of
+  model\$plots\$ratecount.
+- **Breaking change**: the package now exports only its documented,
+  user-facing functions. Previously everything whose name began with a
+  letter was exported, which included internal helpers (the snk.
+  console-printing functions, the Rcpp-generated wrappers and
+  project_cp). Code that called one of those must now use wispack:::, or
+  stop depending on them.
+- The dynamic-time-warping alignment used to project change points
+  across groups is now implemented in C++ inside the package, so the dtw
+  package is no longer needed. The C++ version was checked against dtw
+  on 1,072 random and edge-case inputs, with exact agreement.
+- NLopt now comes from the CRAN package nloptr instead of a separately
+  installed system library, so installing wispack no longer requires
+  installing NLopt first (see the [installation
+  guide](https://michaelbarkasi.github.io/wispack/articles/install.md)).
+- The data shipped with the package (inst/extdata) went from 132.5 MB to
+  1.5 MB, and the built package is 1.6 MB. Duplicated files were
+  removed, the remaining count data were compressed, the Allen MERFISH
+  data were trimmed to the patch the examples use, and the
+  cortical-laminar model that the tutorials used to load
+  (corticallaminar_model.rds) is no longer shipped; the tutorials fit it
+  instead.
+- Fixed a crash in models with exactly one fitted parameter (for
+  example, simple data with no detected transition point): the
+  resampled-parameter matrices collapsed to plain vectors, which the
+  MCMC walk plots could not handle.
+- Fixed create_count_data_WSPmm_allen, which referred to an undefined
+  variable and so failed on every call.
+- Added examples to the help page of every exported function, and a test
+  suite (run with devtools::test; the tests that refit the tutorials’
+  models only run when the environment variable WISPACK_RUN_SLOW_TESTS
+  is set).
 
 ## Version 2.5.1 (October 3, 2026)
 

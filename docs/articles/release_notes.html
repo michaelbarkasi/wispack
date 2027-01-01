@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,8 +90,8 @@
                         <h4 data-toc-skip class="author">Michael
 Barkasi</h4>
             
-            <h4 data-toc-skip class="date">December 11, 2026
-(v2.7.0)</h4>
+            <h4 data-toc-skip class="date">December 31, 2026
+(v2.7.1)</h4>
       
 
       <div class="d-none name"><code>release_notes.Rmd</code></div>
@@ -126,6 +126,95 @@ update the tutorial on customizing statistical analyses.</li>
 <li>Extracellular (out-of-soma) transcripts do not follow a Poisson
 distribution, and so any attempt to model them with wisp needs to
 account for this.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="version-2-7-1-december-31-2026">Version 2.7.1 (December 31, 2026)<a class="anchor" aria-label="anchor" href="#version-2-7-1-december-31-2026"></a>
+</h2>
+<p>No fits, estimates, confidence intervals or p-values change in this
+version; it concerns plots only.</p>
+<ul>
+<li>Fixed the observed-count dots of time-series plots (<span class="function">plot</span> with <span class="code_variable">type =
+“timeseries”</span>) for the reference group of the splitting factor.
+Each dot is the mean observed count over a block’s bins, but for the
+reference group’s last block those bins started at the other group’s
+fitted transition point instead of its own. The dot therefore averaged
+in bins from the block before, or left out some of its own, depending on
+which group’s transition point was lower. The size of the error depends
+on how far apart the two transition points are and how thin the last
+block is. Only those dots were wrong: the plotted lines, the other dots,
+and all fits, estimates, confidence intervals and p-values are
+unaffected. Plots split by a factor and made with version 2.7.0 or
+earlier should be redrawn if their dots matter; no refit is needed.</li>
+<li>Plot appearance can now be set when plotting, not only when fitting.
+Every element of <span class="function">wisp</span>’s <span class="code_variable">plot.settings</span> is now also an argument of
+<span class="function">plot</span> for wisp models, under the same name
+and with the same meaning, and every appearance argument of <span class="function">plot</span> can be set in <span class="code_variable">plot.settings</span>. The model’s own <span class="code_variable">plot.settings</span> are the defaults, so
+re-plotting a model looks as it did during the fit unless an argument
+says otherwise. Previously the text sizes, point size, jitter and color
+hues could only be set at fit time (or by editing <span class="code_variable">model$plot.settings</span> by hand).</li>
+<li>New settings, available in both places:
+<ul>
+<li>
+<span class="code_variable">plot_title</span>, <span class="code_variable">x_label</span> and <span class="code_variable">y_label</span> replace the built-in plot title and
+axis labels. A single string is used on every plot the call returns; a
+character vector named by plot (the names of the returned list) sets
+them one by one.</li>
+<li>
+<span class="code_variable">colors</span> sets the colors of the
+plotted data. It is a named list saying what to color, with one color
+per level: <span class="code_variable">treatment</span> (rate-count
+plots), <span class="code_variable">species</span> (the reference-level
+rate-count plot), <span class="code_variable">block</span> (time-series
+plots), <span class="code_variable">parameter</span> (parameter plots;
+<span class="code_variable">rate</span>, <span class="code_variable">point</span> and <span class="code_variable">slope</span>), <span class="code_variable">method</span> and <span class="code_variable">nll</span> (MCMC plots), <span class="code_variable">walks</span>, <span class="code_variable">histogram</span> (effect distributions) and <span class="code_variable">boundary</span> (boundary lines). For example,
+<span class="code_variable">colors = list(treatment = c(ref = “black”,
+right = “firebrick”))</span>. Colors given by name leave the other
+levels at their defaults; colors given without names must number one per
+level. A plain character vector is a shorthand for the main group of the
+plot being made.</li>
+<li>
+<span class="code_variable">y.lim</span>, previously an argument of
+rate-count plots only, can now also be set in <span class="code_variable">plot.settings</span>.</li>
+<li>
+<span class="code_variable">label_size</span> now sets the size of
+the text labelling dimension boundaries. It was accepted before but had
+no effect; its default (NA) keeps that text following <span class="code_variable">axis_size</span>, as it always has.</li>
+</ul>
+</li>
+<li>The setting for dimension boundaries now has one name, <span class="code_variable">dim.boundaries</span>, in both <span class="code_variable">plot.settings</span> and <span class="function">plot</span>. It was <span class="code_variable">dim.bounds</span> in <span class="code_variable">plot.settings</span> and <span class="code_variable">dim.boundaries</span> in <span class="function">plot</span>. The old name is still accepted in both
+places, models fitted with earlier versions still plot with their stored
+boundaries, and a fitted model’s <span class="code_variable">plot.settings</span> carries the value under both
+names.</li>
+<li>Changed how <span class="function">plot</span> treats arguments it
+cannot use. An argument that the chosen <span class="code_variable">type</span> does not take is an error that names
+the argument and the type. An appearance setting that the chosen <span class="code_variable">type</span> does not use (for example <span class="code_variable">CI_style</span> with <span class="code_variable">type = “parameters”</span>) is now ignored with a
+warning; it used to be an “unused argument” error.</li>
+<li>Fixed the reference-level rate-count plot (the first plot returned
+by <span class="code_variable">type = “ratecount”</span> when all
+species are plotted), which drew the points and dashed lines of the
+individual random-effect levels only when those levels happened to be
+named 1, 2, 3 and so on. They are now drawn whatever the levels are
+called. Plots of models whose random-effect levels are numbered from 1,
+as in the tutorials, show the same points and lines as before.</li>
+<li>Reorganized the plotting code (now in <span class="code_variable">R/wisp_plots.R</span>) without changing what it
+draws. Given the same arguments, on four test models and on six models
+fitted for the tutorials, the new code returned plots with the same
+names, data, labels and rendered images as version 2.7.0, and left the
+random-number stream in the same state, in every one of 348 calls (1,568
+plots), apart from the reference-level fix above.</li>
+<li>Plot objects no longer carry a copy of the fitted model. A ggplot
+object keeps the environment it was built in, and the plots used to be
+built inside functions that also held the model, so every saved or
+cached plot took the model with it. Plots are now built by functions
+that hold only the data being drawn. Measured as uncompressed saved size
+on the model fitted in this site’s plotting tutorial (99 MB): the
+rate-count plots of all genes went from 222 MB to 13 MB, the decomposed
+rate-count plots of one gene from 1,037 MB to 22 MB, and the time-series
+plots from 203 MB to 3.6 MB. Across the six tutorial models tested, what
+<span class="function">plot</span> returns is between 3 and 96 times
+smaller. <span class="function">wisp</span> still does not store plots
+on the returned model.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -469,6 +558,79 @@ rename with no change to arguments or behavior; it removes the last two
 function names in the package that looked like (but never were) S3
 methods for a <span class="code_variable">wisp</span> generic (<span class="function">wisp()</span> is the model-fitting function itself, not
 a generic, and never will be one).</li>
+</ul>
+<p>The following changes were also part of version 2.6.0, but were left
+out of these notes until version 2.7.1:</p>
+<ul>
+<li>
+<strong>Breaking API change</strong>: six more exported functions
+were renamed from dotted names to snake_case, for the same reason as
+<span class="function">wisp_warp</span> and <span class="function">wisp_sigmoid</span> above (a dotted name reads as an S3
+method). Arguments and behavior are unchanged:
+<ul>
+<li>
+<span class="function">analyze.residuals</span> → <span class="function">analyze_residuals</span>
+</li>
+<li>
+<span class="function">sample.stats</span> → <span class="function">sample_stats</span>
+</li>
+<li>
+<span class="function">create.count.data.WSPmm</span> → <span class="function">create_count_data_WSPmm</span>
+</li>
+<li>
+<span class="function">create.count.data.WSPmm.allen</span> → <span class="function">create_count_data_WSPmm_allen</span>
+</li>
+<li>
+<span class="function">demo.warp.plots</span> → <span class="function">demo_warp_plots</span>
+</li>
+<li>
+<span class="function">demo.sigmoid.plots</span> → <span class="function">demo_sigmoid_plots</span>
+</li>
+</ul>
+</li>
+<li>
+<strong>Breaking change</strong>: <span class="function">wisp</span>
+no longer returns a <span class="code_variable">plots</span> element. It
+used to store every plot made during the fit, which dominated the size
+of the returned model: on the liver radial zonation tutorial’s fit (276
+parameters, 1000 bootstraps), the model was 1,610 MB, of which 1,588 MB
+was <span class="code_variable">plots</span>; without it the same model
+is 22 MB. The preview plots are still printed during the fit (if <span class="code_variable">plot.settings$print.plots</span> is set). To get
+plot objects, call <span class="function">plot</span> on the fitted
+model, e.g. <span class="function">plot(model, type =
+“ratecount”)</span> in place of <span class="code_variable">model$plots$ratecount</span>.</li>
+<li>
+<strong>Breaking change</strong>: the package now exports only its
+documented, user-facing functions. Previously everything whose name
+began with a letter was exported, which included internal helpers (the
+<span class="code_variable">snk.</span> console-printing functions, the
+Rcpp-generated wrappers and <span class="function">project_cp</span>).
+Code that called one of those must now use <span class="code_variable">wispack:::</span>, or stop depending on them.</li>
+<li>The dynamic-time-warping alignment used to project change points
+across groups is now implemented in C++ inside the package, so the <span class="function">dtw</span> package is no longer needed. The C++ version
+was checked against <span class="function">dtw</span> on 1,072 random
+and edge-case inputs, with exact agreement.</li>
+<li>NLopt now comes from the CRAN package <span class="function">nloptr</span> instead of a separately installed system
+library, so installing wispack no longer requires installing NLopt first
+(see the <a href="install.html">installation guide</a>).</li>
+<li>The data shipped with the package (<span class="code_variable">inst/extdata</span>) went from 132.5 MB to 1.5 MB,
+and the built package is 1.6 MB. Duplicated files were removed, the
+remaining count data were compressed, the Allen MERFISH data were
+trimmed to the patch the examples use, and the cortical-laminar model
+that the tutorials used to load (<span class="code_variable">corticallaminar_model.rds</span>) is no longer
+shipped; the tutorials fit it instead.</li>
+<li>Fixed a crash in models with exactly one fitted parameter (for
+example, simple data with no detected transition point): the
+resampled-parameter matrices collapsed to plain vectors, which the MCMC
+walk plots could not handle.</li>
+<li>Fixed <span class="function">create_count_data_WSPmm_allen</span>,
+which referred to an undefined variable and so failed on every
+call.</li>
+<li>Added examples to the help page of every exported function, and a
+test suite (run with <span class="function">devtools::test</span>; the
+tests that refit the tutorials’ models only run when the environment
+variable <span class="code_variable">WISPACK_RUN_SLOW_TESTS</span> is
+set).</li>
 </ul>
 </div>
 <div class="section level2">

@@ -570,3 +570,125 @@ samples 1 and 2 have rates that are higher than expected while samples 3
 and 4 have rates that are lower than expected. The exact interpretation
 of the random-effect parameters is discussed in the [warping
 tutorial](https://michaelbarkasi.github.io/wispack/articles/tutorial_warping.md).
+
+## Customizing plot appearance
+
+The plots above use wispack’s own titles, axis labels, text sizes and
+colors. All of these can be changed with arguments to plot. The same
+settings, under the same names, can instead be given in the
+plot.settings list of wisp when the model is fit, in which case they
+become the defaults for every later plot of that model; an argument
+given to plot overrides them for that one call. These settings only
+change how a plot looks, never what the model estimates, so there is no
+need to refit a model to restyle its plots.
+
+### Titles, axis labels and text sizes
+
+The arguments plot_title, x_label and y_label replace the built-in text,
+and title_size, axis_size and legend_size set the size of the title, of
+the axis text, and of the legend. For example, here is the CI rate-count
+plot for Rorb again, relabelled and with smaller text:
+
+``` r
+
+plot(
+    model,
+    type           = "ratecount",
+    dim.boundaries = colMeans(layer.boundary.bins),
+    species        = "Rorb",
+    plot_title     = "Rorb expression across the layers of S1",
+    x_label        = "Cortical depth (bin)",
+    y_label        = "Expression rate",
+    title_size     = 16,
+    axis_size      = 10,
+    legend_size    = 9,
+    print.plots    = FALSE,
+    verbose        = FALSE
+  )
+```
+
+![](tutorial_wispplots_files/figure-html/RORB_custom_labels-1.png)
+
+A call to plot often returns several plots. A single string, as above,
+is put on every plot the call returns. To label the plots one by one,
+give a character vector named by plot, using the names of the list that
+plot returns (for example, plot_title = c(plot_all = “All genes”)); the
+plots it does not name keep their built-in text.
+
+### Colors
+
+The argument colors sets the colors of the plotted data, that is, of the
+lines, points and shaded bands, as opposed to the background or the
+text. Because different plots color different things, colors is a named
+list that says what is being colored, with one color for each level of
+that thing. In a rate-count plot the lines are treatments, so a
+rate-count plot needs one color per treatment. The treatment levels of a
+model are listed in its treatment\$names:
+
+``` r
+
+model$treatment$names
+```
+
+``` scroll-output
+## [1] "ref"     "right"   "18"      "right18"
+```
+
+Here ref is the reference condition (left hemisphere at P12), right is
+the right hemisphere at P12, 18 is the left hemisphere at P18, and
+right18 is the right hemisphere at P18. Naming the colors by treatment
+level leaves no doubt about which is which:
+
+``` r
+
+plot(
+    model,
+    type           = "ratecount",
+    dim.boundaries = colMeans(layer.boundary.bins),
+    species        = "Rorb",
+    colors         = list(
+      treatment = c(ref = "gray55", right = "black", "18" = "salmon", right18 = "firebrick"),
+      boundary  = "steelblue"
+    ),
+    print.plots    = FALSE,
+    verbose        = FALSE
+  )
+```
+
+![](tutorial_wispplots_files/figure-html/RORB_custom_colors-1.png)
+
+Treatments given no color keep their default, so colors = list(treatment
+= c(right18 = “firebrick”)) would recolor one line only. Colors given
+without names are taken in order, and there must then be one for every
+level. Besides treatment and boundary, the list can color the species of
+the reference-level rate-count plot, the block lines of time-series
+plots, the kinds of parameter in parameter plots (rate, point and
+slope), the histogram bars of effect-distribution plots, and the method,
+walks and nll lines of the MCMC plots; see the help page of plot.wisp
+for the details of each.
+
+### Setting the appearance once, at fit time
+
+To give every plot of a model the same look, put the settings in
+plot.settings when fitting:
+
+``` r
+
+model <- wisp(
+    count.data     = countdata,
+    variables      = list(species = "gene", ran = "mouse", timeseries = "age"),
+    plot.settings  = list(
+      dim.boundaries = colMeans(layer.boundary.bins),
+      x_label        = "Cortical depth (bin)",
+      title_size     = 16,
+      axis_size      = 10,
+      colors         = list(boundary = "steelblue")
+    )
+  )
+```
+
+Every element of plot.settings is also an argument of plot, and the
+other way around, so anything set here can still be changed for a single
+plot. (The boundaries setting was called dim.bounds in plot.settings
+before version 2.7.1, as in the fit at the top of this tutorial; that
+name still works.)

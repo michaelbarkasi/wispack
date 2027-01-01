@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">wispack</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -586,6 +586,112 @@ of scalars. For example, in the above plot we can see at a glance that
 samples 1 and 2 have rates that are higher than expected while samples 3
 and 4 have rates that are lower than expected. The exact interpretation
 of the random-effect parameters is discussed in the <a href="tutorial_warping.html">warping tutorial</a>.</p>
+<h2>
+Customizing plot appearance
+</h2>
+<p>The plots above use wispack’s own titles, axis labels, text sizes and
+colors. All of these can be changed with arguments to <span class="function">plot</span>. The same settings, under the same names,
+can instead be given in the <span class="code_variable">plot.settings</span> list of <span class="function">wisp</span> when the model is fit, in which case they
+become the defaults for every later plot of that model; an argument
+given to <span class="function">plot</span> overrides them for that one
+call. These settings only change how a plot looks, never what the model
+estimates, so there is no need to refit a model to restyle its
+plots.</p>
+<h3>
+Titles, axis labels and text sizes
+</h3>
+<p>The arguments <span class="code_variable">plot_title</span>, <span class="code_variable">x_label</span> and <span class="code_variable">y_label</span> replace the built-in text, and
+<span class="code_variable">title_size</span>, <span class="code_variable">axis_size</span> and <span class="code_variable">legend_size</span> set the size of the title, of
+the axis text, and of the legend. For example, here is the CI rate-count
+plot for <span class="gene">Rorb</span> again, relabelled and with
+smaller text:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    type           <span class="op">=</span> <span class="st">"ratecount"</span>,</span>
+<span>    dim.boundaries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span>,</span>
+<span>    species        <span class="op">=</span> <span class="st">"Rorb"</span>,</span>
+<span>    plot_title     <span class="op">=</span> <span class="st">"Rorb expression across the layers of S1"</span>,</span>
+<span>    x_label        <span class="op">=</span> <span class="st">"Cortical depth (bin)"</span>,</span>
+<span>    y_label        <span class="op">=</span> <span class="st">"Expression rate"</span>,</span>
+<span>    title_size     <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>    axis_size      <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>    legend_size    <span class="op">=</span> <span class="fl">9</span>,</span>
+<span>    print.plots    <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    verbose        <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p><img src="tutorial_wispplots_files/figure-html/RORB_custom_labels-1.png" class="r-plt" alt="" width="700"></p>
+<p>A call to <span class="function">plot</span> often returns several
+plots. A single string, as above, is put on every plot the call returns.
+To label the plots one by one, give a character vector named by plot,
+using the names of the list that <span class="function">plot</span>
+returns (for example, <span class="code_variable">plot_title =
+c(plot_all = “All genes”)</span>); the plots it does not name keep their
+built-in text.</p>
+<h3>
+Colors
+</h3>
+<p>The argument <span class="code_variable">colors</span> sets the
+colors of the plotted data, that is, of the lines, points and shaded
+bands, as opposed to the background or the text. Because different plots
+color different things, <span class="code_variable">colors</span> is a
+named list that says what is being colored, with one color for each
+level of that thing. In a rate-count plot the lines are treatments, so a
+rate-count plot needs one color per treatment. The treatment levels of a
+model are listed in its <span class="code_variable">treatment$names</span>:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model</span><span class="op">$</span><span class="va">treatment</span><span class="op">$</span><span class="va">names</span></span></code></pre></div>
+<pre class="scroll-output"><code><span><span class="co">## [1] "ref"     "right"   "18"      "right18"</span></span></code></pre>
+<p>Here <span class="code_variable">ref</span> is the reference
+condition (left hemisphere at P12), <span class="code_variable">right</span> is the right hemisphere at P12, <span class="code_variable">18</span> is the left hemisphere at P18, and <span class="code_variable">right18</span> is the right hemisphere at P18.
+Naming the colors by treatment level leaves no doubt about which is
+which:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    type           <span class="op">=</span> <span class="st">"ratecount"</span>,</span>
+<span>    dim.boundaries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span>,</span>
+<span>    species        <span class="op">=</span> <span class="st">"Rorb"</span>,</span>
+<span>    colors         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      treatment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ref <span class="op">=</span> <span class="st">"gray55"</span>, right <span class="op">=</span> <span class="st">"black"</span>, <span class="st">"18"</span> <span class="op">=</span> <span class="st">"salmon"</span>, right18 <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span>,</span>
+<span>      boundary  <span class="op">=</span> <span class="st">"steelblue"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    print.plots    <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    verbose        <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p><img src="tutorial_wispplots_files/figure-html/RORB_custom_colors-1.png" class="r-plt" alt="" width="700"></p>
+<p>Treatments given no color keep their default, so <span class="code_variable">colors = list(treatment = c(right18 =
+“firebrick”))</span> would recolor one line only. Colors given without
+names are taken in order, and there must then be one for every level.
+Besides <span class="code_variable">treatment</span> and <span class="code_variable">boundary</span>, the list can color the <span class="code_variable">species</span> of the reference-level rate-count
+plot, the <span class="code_variable">block</span> lines of time-series
+plots, the kinds of <span class="code_variable">parameter</span> in
+parameter plots (<span class="code_variable">rate</span>, <span class="code_variable">point</span> and <span class="code_variable">slope</span>), the <span class="code_variable">histogram</span> bars of effect-distribution
+plots, and the <span class="code_variable">method</span>, <span class="code_variable">walks</span> and <span class="code_variable">nll</span> lines of the MCMC plots; see the help
+page of <span class="function">plot.wisp</span> for the details of
+each.</p>
+<h3>
+Setting the appearance once, at fit time
+</h3>
+<p>To give every plot of a model the same look, put the settings in
+<span class="code_variable">plot.settings</span> when fitting:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/wisp.html">wisp</a></span><span class="op">(</span></span>
+<span>    count.data     <span class="op">=</span> <span class="va">countdata</span>,</span>
+<span>    variables      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>species <span class="op">=</span> <span class="st">"gene"</span>, ran <span class="op">=</span> <span class="st">"mouse"</span>, timeseries <span class="op">=</span> <span class="st">"age"</span><span class="op">)</span>,</span>
+<span>    plot.settings  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      dim.boundaries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span>,</span>
+<span>      x_label        <span class="op">=</span> <span class="st">"Cortical depth (bin)"</span>,</span>
+<span>      title_size     <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>      axis_size      <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>      colors         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>boundary <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>Every element of <span class="code_variable">plot.settings</span> is
+also an argument of <span class="function">plot</span>, and the other
+way around, so anything set here can still be changed for a single plot.
+(The boundaries setting was called <span class="code_variable">dim.bounds</span> in <span class="code_variable">plot.settings</span> before version 2.7.1, as in
+the fit at the top of this tutorial; that name still works.)</p>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>
