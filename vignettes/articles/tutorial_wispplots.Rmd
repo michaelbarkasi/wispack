@@ -240,3 +240,113 @@ if (!ok) stop("failed check 4")
 ```
 
 There is one scalar for each parameter type (rate, transition point, transition slope), with each sample (i.e., replicate) having its own set of scalars. For example, in the above plot we can see at a glance that samples 1 and 2 have rates that are higher than expected while samples 3 and 4 have rates that are lower than expected. The exact interpretation of the random-effect parameters is discussed in the [warping tutorial](tutorial_warping.html).
+
+<h2>Customizing plot appearance</h2>
+
+The plots above use wispack's own titles, axis labels, text sizes and colors. All of these can be changed with arguments to <span class = "function">plot</span>. The same settings, under the same names, can instead be given in the <span class = "code_variable">plot.settings</span> list of <span class = "function">wisp</span> when the model is fit, in which case they become the defaults for every later plot of that model; an argument given to <span class = "function">plot</span> overrides them for that one call. These settings only change how a plot looks, never what the model estimates, so there is no need to refit a model to restyle its plots.
+
+<h3>Titles, axis labels and text sizes</h3>
+
+The arguments <span class = "code_variable">plot\_title</span>, <span class = "code_variable">x\_label</span> and <span class = "code_variable">y\_label</span> replace the built-in text, and <span class = "code_variable">title\_size</span>, <span class = "code_variable">axis\_size</span> and <span class = "code_variable">legend\_size</span> set the size of the title, of the axis text, and of the legend. For example, here is the CI rate-count plot for <span class = "gene">Rorb</span> again, relabelled and with smaller text:
+
+```{r RORB_custom_labels, results = "hide"}
+plot(
+    model,
+    type           = "ratecount",
+    dim.boundaries = colMeans(layer.boundary.bins),
+    species        = "Rorb",
+    plot_title     = "Rorb expression across the layers of S1",
+    x_label        = "Cortical depth (bin)",
+    y_label        = "Expression rate",
+    title_size     = 16,
+    axis_size      = 10,
+    legend_size    = 9,
+    print.plots    = FALSE,
+    verbose        = FALSE
+  )
+```
+```{r check5, echo = FALSE}
+gb <- plot(
+    model,
+    type           = "ratecount",
+    dim.boundaries = colMeans(layer.boundary.bins),
+    species        = "Rorb",
+    plot_title     = "Rorb expression across the layers of S1",
+    x_label        = "Cortical depth (bin)",
+    y_label        = "Expression rate",
+    title_size     = 16,
+    axis_size      = 10,
+    legend_size    = 9,
+    print.plots    = FALSE,
+    verbose        = FALSE
+  )$plot_pred_context_cortex_fixEff_Rorb
+labs <- ggplot2::get_labs(gb)
+ok <- identical(labs$title, "Rorb expression across the layers of S1") && identical(labs$x, "Cortical depth (bin)") &&
+  identical(labs$y, "Expression rate") && gb$theme$plot.title$size == 16 && gb$theme$axis.text$size == 10
+if (!ok) stop("failed check 5")
+```
+
+A call to <span class = "function">plot</span> often returns several plots. A single string, as above, is put on every plot the call returns. To label the plots one by one, give a character vector named by plot, using the names of the list that <span class = "function">plot</span> returns (for example, <span class = "code_variable">plot\_title = c(plot\_all = "All genes")</span>); the plots it does not name keep their built-in text.
+
+<h3>Colors</h3>
+
+The argument <span class = "code_variable">colors</span> sets the colors of the plotted data, that is, of the lines, points and shaded bands, as opposed to the background or the text. Because different plots color different things, <span class = "code_variable">colors</span> is a named list that says what is being colored, with one color for each level of that thing. In a rate-count plot the lines are treatments, so a rate-count plot needs one color per treatment. The treatment levels of a model are listed in its <span class = "code_variable">treatment\$names</span>:
+
+```{r treatment_names}
+model$treatment$names
+```
+
+Here <span class = "code_variable">ref</span> is the reference condition (left hemisphere at P12), <span class = "code_variable">right</span> is the right hemisphere at P12, <span class = "code_variable">18</span> is the left hemisphere at P18, and <span class = "code_variable">right18</span> is the right hemisphere at P18. Naming the colors by treatment level leaves no doubt about which is which:
+
+```{r RORB_custom_colors, results = "hide"}
+plot(
+    model,
+    type           = "ratecount",
+    dim.boundaries = colMeans(layer.boundary.bins),
+    species        = "Rorb",
+    colors         = list(
+      treatment = c(ref = "gray55", right = "black", "18" = "salmon", right18 = "firebrick"),
+      boundary  = "steelblue"
+    ),
+    print.plots    = FALSE,
+    verbose        = FALSE
+  )
+```
+```{r check6, echo = FALSE}
+gb <- plot(
+    model,
+    type           = "ratecount",
+    dim.boundaries = colMeans(layer.boundary.bins),
+    species        = "Rorb",
+    colors         = list(
+      treatment = c(ref = "gray55", right = "black", "18" = "salmon", right18 = "firebrick"),
+      boundary  = "steelblue"
+    ),
+    print.plots    = FALSE,
+    verbose        = FALSE
+  )$plot_pred_context_cortex_fixEff_Rorb
+used <- unique(unlist(lapply(ggplot2::ggplot_build(gb)$data, function(d) d$colour)))
+if (!all(c("gray55", "black", "salmon", "firebrick", "steelblue") %in% used)) stop("failed check 6")
+```
+
+Treatments given no color keep their default, so <span class = "code_variable">colors = list(treatment = c(right18 = "firebrick"))</span> would recolor one line only. Colors given without names are taken in order, and there must then be one for every level. Besides <span class = "code_variable">treatment</span> and <span class = "code_variable">boundary</span>, the list can color the <span class = "code_variable">species</span> of the reference-level rate-count plot, the <span class = "code_variable">block</span> lines of time-series plots, the kinds of <span class = "code_variable">parameter</span> in parameter plots (<span class = "code_variable">rate</span>, <span class = "code_variable">point</span> and <span class = "code_variable">slope</span>), the <span class = "code_variable">histogram</span> bars of effect-distribution plots, and the <span class = "code_variable">method</span>, <span class = "code_variable">walks</span> and <span class = "code_variable">nll</span> lines of the MCMC plots; see the help page of <span class = "function">plot.wisp</span> for the details of each.
+
+<h3>Setting the appearance once, at fit time</h3>
+
+To give every plot of a model the same look, put the settings in <span class = "code_variable">plot.settings</span> when fitting:
+
+```{r plot_settings_example, eval = FALSE}
+model <- wisp(
+    count.data     = countdata,
+    variables      = list(species = "gene", ran = "mouse", timeseries = "age"),
+    plot.settings  = list(
+      dim.boundaries = colMeans(layer.boundary.bins),
+      x_label        = "Cortical depth (bin)",
+      title_size     = 16,
+      axis_size      = 10,
+      colors         = list(boundary = "steelblue")
+    )
+  )
+```
+
+Every element of <span class = "code_variable">plot.settings</span> is also an argument of <span class = "function">plot</span>, and the other way around, so anything set here can still be changed for a single plot. (The boundaries setting was called <span class = "code_variable">dim.bounds</span> in <span class = "code_variable">plot.settings</span> before version 2.7.1, as in the fit at the top of this tutorial; that name still works.)
