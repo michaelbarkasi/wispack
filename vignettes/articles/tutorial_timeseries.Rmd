@@ -135,8 +135,8 @@ model <- wisp(
       LROwindow_factor = 2.0
     ),
     plot.settings  = list(
-      print.plots = FALSE, 
-      dim.bounds  = colMeans(layer.boundary.bins)
+      print.plots    = FALSE, 
+      dim.boundaries = colMeans(layer.boundary.bins)
     ),
     verbose        = TRUE
   )

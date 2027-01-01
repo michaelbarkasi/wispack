@@ -22,3 +22,4 @@ Rplots\.pdf$
 ^README_cache$
 ^README_files$
 ^\.zenodo\.json$
+^README\.html$

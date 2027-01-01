@@ -270,7 +270,7 @@ rc_plots <- plot(
   type             = "ratecount",
   log.scale        = radial.model$plot.settings$log.scale,
   CI_style         = radial.model$plot.settings$CI_style,
-  dim.boundaries   = radial.model$plot.settings$dim.bounds,
+  dim.boundaries   = radial.model$plot.settings$dim.boundaries,
   count.alpha.none = radial.model$plot.settings$count.alpha.none,
   count.alpha.ran  = radial.model$plot.settings$count.alpha.ran,
   pred.alpha.none  = radial.model$plot.settings$pred.alpha.none,

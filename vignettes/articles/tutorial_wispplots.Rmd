@@ -47,8 +47,8 @@ model <- wisp(
     variables      = list(species = "gene", ran = "mouse", timeseries = "age"),
     model.settings = list(LRO_cost = "none"),
     plot.settings  = list(
-      print.plots  = FALSE,
-      dim.bounds   = colMeans(layer.boundary.bins)),
+      print.plots    = FALSE,
+      dim.boundaries = colMeans(layer.boundary.bins)),
     bootstraps.num = 1000,
     max.fork       = 20,
     verbose        = TRUE
