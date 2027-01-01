@@ -60,17 +60,23 @@ wisp(
 \item \code{MCMC.neighbor.filter} = 1: Will only save every this-many steps as a resample.
 }}
 
-\item{plot.settings}{List, settings for plots to make. Besides controlling the live preview plots printed
-during this fit, most of these (all but \code{print.plots}) are also stored on the returned model and used
-as the defaults for \code{\link{plot.wisp}} (e.g. \code{plot(model, type = "ratecount")}) when re-plotting it
-later, unless overridden there. Settings, including: \itemize{
+\item{plot.settings}{List, settings for how plots look. They control the preview plots printed during this fit,
+and (all but \code{print.plots}) are stored on the returned model as the defaults for \code{\link{plot.wisp}}
+(e.g. \code{plot(model, type = "ratecount")}) when re-plotting it later. Every setting here is also an argument
+of \code{\link{plot.wisp}}, under the same name and with the same meaning, so any of them can be overridden for a
+single plot. Settings: \itemize{
 \item \code{print.plots} = TRUE: Logical indicating whether to print plots as they are produced during the model fit.
-\item \code{dim.bounds} = Vector of bins; if non-empty, rate-count plots will plot vertical dot-dashed lines as these coordinates to indicate a prior-known boundary along the spatial dimension. Note that these values are not used in any way during the model fit itself.
-\item \code{log.scale} = False: Logical indicating whether plots should show the log of expression-rate values (plus 1).
-\item \code{splitting_factor} = c(): Name of a fixed-effect factor. Must be either empty or length 1. If provided, rate-count and time-series plots will determine the color hue of treatment levels by the value of this fixed-effect in that level. Within splitting factor levels, the other fixed-effect factor level determines color brightness. Note that this splitting-factor color scheme only has an effect if there are exactly two fixed-effect levels (one of which can be a time series, but the splitting factor itself cannot be a time series).
+\item \code{dim.boundaries} = NULL: Vector of bins; if non-empty, rate-count plots will plot vertical dot-dashed lines at these coordinates to indicate a prior-known boundary along the spatial dimension, labelled with the vector's names if it has any. Note that these values are not used in any way during the model fit itself. (Before version 2.7.1 this setting was named \code{dim.bounds}; that name is still accepted, and the returned model's \code{plot.settings} carries the value under both names.)
+\item \code{log.scale} = FALSE: Logical indicating whether plots should show the log of expression-rate values (plus 1).
+\item \code{splitting_factor} = NULL: Name of a fixed-effect factor. Must be either empty or length 1. If provided, rate-count and time-series plots will determine the color hue of treatment levels by the value of this fixed-effect in that level. Within splitting factor levels, the other fixed-effect factor level determines color brightness. Note that this splitting-factor color scheme only has an effect if there are exactly two fixed-effect levels (one of which can be a time series, but the splitting factor itself cannot be a time series).
 \item \code{CI_style} = TRUE: Logical indicating whether rate-count plots should show (TRUE:) predicted treatment-level expression rates free of individual effects plus shading showing 95\% confidence invervals, or (FALSE:) observed data as points, plus fitted treatment-level expression rates for both individual samples and predictions free of individual effects.
-\item \code{splitting_factor_colors} = c(120, 240): Vector of two integers (range 0:360) giving the hue of each level of the splitting factor.
-\item \code{label_size}, \code{title_size}, \code{axis_size}, \code{legend_size}, \code{count_size}: Controls for plot element sizes.
+\item \code{splitting_factor_colors} = c(120, 240): Vector of two numbers (range 0:360) giving the hue of each level of the splitting factor.
+\item \code{colors} = NULL: Named list of colors for the plotted data, e.g. \code{list(treatment = c(ref = "black", right = "firebrick"))}, with one color per level of what is being colored. See the "Colors" section of \code{\link{plot.wisp}}.
+\item \code{plot_title}, \code{x_label}, \code{y_label} = NULL: Text to use in place of the built-in plot titles and axis labels; a single string (used on every plot), or a vector named by plot. See the "Titles and axis labels" section of \code{\link{plot.wisp}}.
+\item \code{y.lim} = NULL: Vector of two numbers giving the y-axis limits of rate-count plots; automatic if NULL.
+\item \code{title_size} = 20, \code{axis_size} = 12, \code{legend_size} = 10: Text sizes (in points) of plot titles, of axis titles and tick labels, and of legends.
+\item \code{label_size} = NA: Size of the text labelling dimension boundaries. If NA, it follows \code{axis_size}.
+\item \code{count_size} = 1.5: Size of the points showing observed counts.
 \item \code{count_jitter} = 0.5: Scale of jitter to apply when plotting data for a given input.
 \item \code{count.alpha.ran}, \code{count.alpha.none}, \code{pred.alpha.ran}, and \code{pred.alpha.none}: Controls for plot element alpha-levels.
 }}

@@ -99,23 +99,29 @@ MCMC.settings <- list(
     MCMC.neighbor.filter = 1
   )
 
-# Settings for plotting
+# Settings for plotting (each of these can also be given to plot() later, under the same name, to change a single plot)
 plot.settings <- list(
-  print.plots      = TRUE,
-  dim.bounds       = colMeans(layer.boundary.bins), 
-  log.scale        = FALSE,
-  splitting_factor = c(),
-  CI_style         = TRUE,
-  label_size       = 5.5,
-  title_size       = 20,
-  axis_size        = 12, 
-  legend_size      = 10,
-  count_size       = 1.5,
-  count_jitter     = 0.5,
-  count.alpha.ran  = 0.25,
-  count.alpha.none = 0.25,
-  pred.alpha.ran   = 0.9,
-  pred.alpha.none  = 1.0
+  print.plots             = TRUE,
+  dim.boundaries          = colMeans(layer.boundary.bins), 
+  log.scale               = FALSE,
+  splitting_factor        = c(),
+  CI_style                = TRUE,
+  splitting_factor_colors = c(120, 240), # hues of the two levels of the splitting factor
+  colors                  = NULL,        # e.g., list(treatment = c(ref = "black"), boundary = "gray50")
+  plot_title              = NULL,        # NULL keeps the built-in titles and axis labels
+  x_label                 = NULL,
+  y_label                 = NULL,
+  y.lim                   = NULL,        # NULL for automatic y-axis limits on rate-count plots
+  label_size              = NA,          # NA: boundary labels follow axis_size
+  title_size              = 20,
+  axis_size               = 12, 
+  legend_size             = 10,
+  count_size              = 1.5,
+  count_jitter            = 0.5,
+  count.alpha.ran         = 0.25,
+  count.alpha.none        = 0.25,
+  pred.alpha.ran          = 0.9,
+  pred.alpha.none         = 1.0
 )
 
 # Fit model
