@@ -195,7 +195,7 @@ model <- wisp(
     model.settings = list(LRO_cost = "none", LROwindow_factor = 1.75),
     plot.settings  = list(
         print.plots     = FALSE, 
-        dim.bounds      = colMeans(layer.boundary.bins),
+        dim.boundaries  = colMeans(layer.boundary.bins),
         title_size      = 12,
         log.scale       = TRUE,
         count.alpha.ran = 0.0,
@@ -228,12 +228,17 @@ model <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: FALSE
-##  dim.bounds: 72, 60.2, 23.6, 0
+##  dim.boundaries: 72, 60.2, 23.6, 0
 ##  log.scale: TRUE
 ##  splitting_factor: 
 ##  CI_style: TRUE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 12
 ##  axis_size: 12
 ##  legend_size: 10
@@ -322,7 +327,7 @@ rc_plots <- plot(
   type             = "ratecount",
   log.scale        = model$plot.settings$log.scale,
   CI_style         = model$plot.settings$CI_style,
-  dim.boundaries   = model$plot.settings$dim.bounds,
+  dim.boundaries   = model$plot.settings$dim.boundaries,
   count.alpha.none = model$plot.settings$count.alpha.none,
   count.alpha.ran  = model$plot.settings$count.alpha.ran,
   pred.alpha.none  = model$plot.settings$pred.alpha.none,

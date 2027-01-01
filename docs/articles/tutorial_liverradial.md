@@ -362,12 +362,17 @@ radial.model <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: FALSE
-##  dim.bounds: 
+##  dim.boundaries: 
 ##  log.scale: TRUE
 ##  splitting_factor: 
 ##  CI_style: TRUE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 14
 ##  axis_size: 12
 ##  legend_size: 10
@@ -440,22 +445,22 @@ radial.model <- wisp(
 ## Running bootstrap fits
 ## Performing initial fit of full data
 ## Penalized nll: 1047.02
-## Batch: 1/100, 0.0321914 sec/bs
-## Batch: 10/100, 0.034739 sec/bs
-## Batch: 20/100, 0.0328307 sec/bs
-## Batch: 30/100, 0.0291566 sec/bs
-## Batch: 40/100, 0.034479 sec/bs
-## Batch: 50/100, 0.0305045 sec/bs
-## Batch: 60/100, 0.0315068 sec/bs
-## Batch: 70/100, 0.032655 sec/bs
-## Batch: 80/100, 0.0337872 sec/bs
-## Batch: 90/100, 0.0352254 sec/bs
+## Batch: 1/100, 0.0315286 sec/bs
+## Batch: 10/100, 0.0342562 sec/bs
+## Batch: 20/100, 0.0325365 sec/bs
+## Batch: 30/100, 0.0292093 sec/bs
+## Batch: 40/100, 0.0341481 sec/bs
+## Batch: 50/100, 0.0297096 sec/bs
+## Batch: 60/100, 0.0309092 sec/bs
+## Batch: 70/100, 0.0328539 sec/bs
+## Batch: 80/100, 0.0335362 sec/bs
+## Batch: 90/100, 0.0345884 sec/bs
 ## All complete!
 ## 
 ## Bootstrap simulation complete... 
-## Bootstrap run time (total), minutes: 0.567
+## Bootstrap run time (total), minutes: 0.56
 ## Bootstrap run time (per sample), seconds: 0.034
-## Bootstrap run time (per sample, per thread), seconds: 0.34
+## Bootstrap run time (per sample, per thread), seconds: 0.336
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------
@@ -537,7 +542,7 @@ rc_plots <- plot(
   type             = "ratecount",
   log.scale        = radial.model$plot.settings$log.scale,
   CI_style         = radial.model$plot.settings$CI_style,
-  dim.boundaries   = radial.model$plot.settings$dim.bounds,
+  dim.boundaries   = radial.model$plot.settings$dim.boundaries,
   count.alpha.none = radial.model$plot.settings$count.alpha.none,
   count.alpha.ran  = radial.model$plot.settings$count.alpha.ran,
   pred.alpha.none  = radial.model$plot.settings$pred.alpha.none,

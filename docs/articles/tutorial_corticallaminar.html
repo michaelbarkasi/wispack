@@ -90,8 +90,8 @@
                         <h4 data-toc-skip class="author">Michael
 Barkasi</h4>
             
-            <h4 data-toc-skip class="date">December 11, 2026
-(v2.7.0)</h4>
+            <h4 data-toc-skip class="date">December 31, 2026
+(v2.7.1)</h4>
       
 
       <div class="d-none name"><code>tutorial_corticallaminar.Rmd</code></div>
@@ -507,8 +507,8 @@ skips this search and defaults to reasonably robust LRO options.</p>
 <span>    variables       <span class="op">=</span> <span class="va">data.variables</span>,</span>
 <span>    model.settings  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>LRO_cost <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>    plot.settings   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>        print.plots <span class="op">=</span> <span class="cn">FALSE</span>, </span>
-<span>        dim.bounds  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span></span>
+<span>        print.plots    <span class="op">=</span> <span class="cn">FALSE</span>, </span>
+<span>        dim.boundaries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span></span>
 <span>      <span class="op">)</span>,</span>
 <span>    verbose         <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
@@ -534,12 +534,17 @@ skips this search and defaults to reasonably robust LRO options.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## Plot settings:</span></span>
 <span><span class="co">##  print.plots: FALSE</span></span>
-<span><span class="co">##  dim.bounds: 78.5, 65.25, 44, 0</span></span>
+<span><span class="co">##  dim.boundaries: 78.5, 65.25, 44, 0</span></span>
 <span><span class="co">##  log.scale: FALSE</span></span>
 <span><span class="co">##  splitting_factor: </span></span>
 <span><span class="co">##  CI_style: TRUE</span></span>
 <span><span class="co">##  splitting_factor_colors: 120, 240</span></span>
-<span><span class="co">##  label_size: 5.5</span></span>
+<span><span class="co">##  colors: </span></span>
+<span><span class="co">##  plot_title: </span></span>
+<span><span class="co">##  x_label: </span></span>
+<span><span class="co">##  y_label: </span></span>
+<span><span class="co">##  y.lim: </span></span>
+<span><span class="co">##  label_size: NA</span></span>
 <span><span class="co">##  title_size: 20</span></span>
 <span><span class="co">##  axis_size: 12</span></span>
 <span><span class="co">##  legend_size: 10</span></span>
@@ -625,9 +630,9 @@ skips this search and defaults to reasonably robust LRO options.</p>
 <span><span class="co">## Penalized nll: 11976.4</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## MCMC simulation complete... </span></span>
-<span><span class="co">## MCMC run time (total), minutes: 0.379</span></span>
-<span><span class="co">## MCMC run time (per retained step), seconds: 0.021</span></span>
-<span><span class="co">## MCMC run time (per step), seconds: 0.021</span></span>
+<span><span class="co">## MCMC run time (total), minutes: 0.366</span></span>
+<span><span class="co">## MCMC run time (per retained step), seconds: 0.02</span></span>
+<span><span class="co">## MCMC run time (per step), seconds: 0.02</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Computing p-values and CI for model parameters</span></span>
 <span><span class="co">## ----------------------------------------</span></span>

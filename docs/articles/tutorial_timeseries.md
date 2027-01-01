@@ -212,8 +212,8 @@ model <- wisp(
       LROwindow_factor = 2.0
     ),
     plot.settings  = list(
-      print.plots = FALSE, 
-      dim.bounds  = colMeans(layer.boundary.bins)
+      print.plots    = FALSE, 
+      dim.boundaries = colMeans(layer.boundary.bins)
     ),
     verbose        = TRUE
   )
@@ -242,12 +242,17 @@ model <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: FALSE
-##  dim.bounds: 72, 60.2, 23.6, 0
+##  dim.boundaries: 72, 60.2, 23.6, 0
 ##  log.scale: FALSE
 ##  splitting_factor: 
 ##  CI_style: TRUE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 20
 ##  axis_size: 12
 ##  legend_size: 10

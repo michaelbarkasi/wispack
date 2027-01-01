@@ -382,8 +382,8 @@ model <- wisp(
     variables       = data.variables,
     model.settings  = list(LRO_cost = "none"),
     plot.settings   = list(
-        print.plots = FALSE, 
-        dim.bounds  = colMeans(layer.boundary.bins)
+        print.plots    = FALSE, 
+        dim.boundaries = colMeans(layer.boundary.bins)
       ),
     verbose         = TRUE
   )
@@ -412,12 +412,17 @@ model <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: FALSE
-##  dim.bounds: 78.5, 65.25, 44, 0
+##  dim.boundaries: 78.5, 65.25, 44, 0
 ##  log.scale: FALSE
 ##  splitting_factor: 
 ##  CI_style: TRUE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 20
 ##  axis_size: 12
 ##  legend_size: 10
@@ -503,9 +508,9 @@ model <- wisp(
 ## Penalized nll: 11976.4
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 0.379
-## MCMC run time (per retained step), seconds: 0.021
-## MCMC run time (per step), seconds: 0.021
+## MCMC run time (total), minutes: 0.366
+## MCMC run time (per retained step), seconds: 0.02
+## MCMC run time (per step), seconds: 0.02
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------

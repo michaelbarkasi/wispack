@@ -90,8 +90,8 @@
                         <h4 data-toc-skip class="author">Michael
 Barkasi</h4>
             
-            <h4 data-toc-skip class="date">December 11, 2026
-(v2.7.0)</h4>
+            <h4 data-toc-skip class="date">December 31, 2026
+(v2.7.1)</h4>
       
 
       <div class="d-none name"><code>tutorial_multicontext.Rmd</code></div>
@@ -263,7 +263,7 @@ the window factor to 1.75.&lt;/p&gt;'><sup>1</sup></a></p>
 <span>    model.settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>LRO_cost <span class="op">=</span> <span class="st">"none"</span>, LROwindow_factor <span class="op">=</span> <span class="fl">1.75</span><span class="op">)</span>,</span>
 <span>    plot.settings  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>        print.plots     <span class="op">=</span> <span class="cn">FALSE</span>, </span>
-<span>        dim.bounds      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span>,</span>
+<span>        dim.boundaries  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">layer.boundary.bins</span><span class="op">)</span>,</span>
 <span>        title_size      <span class="op">=</span> <span class="fl">12</span>,</span>
 <span>        log.scale       <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>        count.alpha.ran <span class="op">=</span> <span class="fl">0.0</span>,</span>
@@ -293,12 +293,17 @@ the window factor to 1.75.&lt;/p&gt;'><sup>1</sup></a></p>
 <span><span class="co">## </span></span>
 <span><span class="co">## Plot settings:</span></span>
 <span><span class="co">##  print.plots: FALSE</span></span>
-<span><span class="co">##  dim.bounds: 72, 60.2, 23.6, 0</span></span>
+<span><span class="co">##  dim.boundaries: 72, 60.2, 23.6, 0</span></span>
 <span><span class="co">##  log.scale: TRUE</span></span>
 <span><span class="co">##  splitting_factor: </span></span>
 <span><span class="co">##  CI_style: TRUE</span></span>
 <span><span class="co">##  splitting_factor_colors: 120, 240</span></span>
-<span><span class="co">##  label_size: 5.5</span></span>
+<span><span class="co">##  colors: </span></span>
+<span><span class="co">##  plot_title: </span></span>
+<span><span class="co">##  x_label: </span></span>
+<span><span class="co">##  y_label: </span></span>
+<span><span class="co">##  y.lim: </span></span>
+<span><span class="co">##  label_size: NA</span></span>
 <span><span class="co">##  title_size: 12</span></span>
 <span><span class="co">##  axis_size: 12</span></span>
 <span><span class="co">##  legend_size: 10</span></span>
@@ -384,7 +389,7 @@ genes between glutamatergic and GABAergic neurons.</p>
 <span>  type             <span class="op">=</span> <span class="st">"ratecount"</span>,</span>
 <span>  log.scale        <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">log.scale</span>,</span>
 <span>  CI_style         <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">CI_style</span>,</span>
-<span>  dim.boundaries   <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">dim.bounds</span>,</span>
+<span>  dim.boundaries   <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">dim.boundaries</span>,</span>
 <span>  count.alpha.none <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">count.alpha.none</span>,</span>
 <span>  count.alpha.ran  <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">count.alpha.ran</span>,</span>
 <span>  pred.alpha.none  <span class="op">=</span> <span class="va">model</span><span class="op">$</span><span class="va">plot.settings</span><span class="op">$</span><span class="va">pred.alpha.none</span>,</span>

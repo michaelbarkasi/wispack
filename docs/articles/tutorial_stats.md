@@ -109,8 +109,8 @@ model <- wisp(
     variables      = data.variables,
     model.settings = list(LRO_cost = "none"),
     plot.settings  = list(
-      print.plots  = FALSE,
-      dim.bounds   = colMeans(layer.boundary.bins)),
+      print.plots    = FALSE,
+      dim.boundaries = colMeans(layer.boundary.bins)),
     bootstraps.num = 1000,
     max.fork       = 20,
     verbose        = TRUE
@@ -140,12 +140,17 @@ model <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: FALSE
-##  dim.bounds: 78.5, 65.25, 44, 0
+##  dim.boundaries: 78.5, 65.25, 44, 0
 ##  log.scale: FALSE
 ##  splitting_factor: 
 ##  CI_style: TRUE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 20
 ##  axis_size: 12
 ##  legend_size: 10
@@ -231,29 +236,29 @@ model <- wisp(
 ## Penalized nll: 11976.4
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 0.377
-## MCMC run time (per retained step), seconds: 0.021
-## MCMC run time (per step), seconds: 0.021
+## MCMC run time (total), minutes: 0.365
+## MCMC run time (per retained step), seconds: 0.02
+## MCMC run time (per step), seconds: 0.02
 ## 
 ## Running bootstrap fits
 ## Performing initial fit of full data
 ## Penalized nll: 11976.4
-## Batch: 1/50, 0.124108 sec/bs
-## Batch: 5/50, 0.115902 sec/bs
-## Batch: 10/50, 0.11496 sec/bs
-## Batch: 15/50, 0.11923 sec/bs
-## Batch: 20/50, 0.125274 sec/bs
-## Batch: 25/50, 0.118998 sec/bs
-## Batch: 30/50, 0.117409 sec/bs
-## Batch: 35/50, 0.110229 sec/bs
-## Batch: 40/50, 0.112552 sec/bs
-## Batch: 45/50, 0.122595 sec/bs
+## Batch: 1/50, 0.126585 sec/bs
+## Batch: 5/50, 0.117247 sec/bs
+## Batch: 10/50, 0.115474 sec/bs
+## Batch: 15/50, 0.121832 sec/bs
+## Batch: 20/50, 0.127755 sec/bs
+## Batch: 25/50, 0.123575 sec/bs
+## Batch: 30/50, 0.119737 sec/bs
+## Batch: 35/50, 0.113465 sec/bs
+## Batch: 40/50, 0.113096 sec/bs
+## Batch: 45/50, 0.122024 sec/bs
 ## All complete!
 ## 
 ## Bootstrap simulation complete... 
-## Bootstrap run time (total), minutes: 2.02
-## Bootstrap run time (per sample), seconds: 0.121
-## Bootstrap run time (per sample, per thread), seconds: 2.424
+## Bootstrap run time (total), minutes: 2.043
+## Bootstrap run time (per sample), seconds: 0.123
+## Bootstrap run time (per sample, per thread), seconds: 2.452
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------
@@ -424,8 +429,8 @@ model <- wisp(
     variables       = data.variables,
     MCMC.settings   = MCMC.settings.new,
     plot.settings   = list(
-        print.plots = FALSE, 
-        dim.bounds  = colMeans(layer.boundary.bins)
+        print.plots    = FALSE, 
+        dim.boundaries = colMeans(layer.boundary.bins)
       ),
     bootstraps.num  = 1000, 
     max.fork        = 5,
@@ -726,12 +731,17 @@ model_median <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: FALSE
-##  dim.bounds: 
+##  dim.boundaries: 
 ##  log.scale: FALSE
 ##  splitting_factor: 
 ##  CI_style: TRUE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 20
 ##  axis_size: 12
 ##  legend_size: 10
@@ -816,9 +826,9 @@ model_median <- wisp(
 ## Acceptance rate (aim for 0.2-0.3): 0.246085
 ## 
 ## MCMC simulation complete... 
-## MCMC run time (total), minutes: 0.358
-## MCMC run time (per retained step), seconds: 0.02
-## MCMC run time (per step), seconds: 0.02
+## MCMC run time (total), minutes: 0.356
+## MCMC run time (per retained step), seconds: 0.019
+## MCMC run time (per step), seconds: 0.019
 ## 
 ## Computing p-values and CI for model parameters
 ## ----------------------------------------

@@ -195,12 +195,17 @@ model <- wisp(
 ## 
 ## Plot settings:
 ##  print.plots: TRUE
-##  dim.bounds: 
+##  dim.boundaries: 
 ##  log.scale: FALSE
 ##  splitting_factor: 
 ##  CI_style: FALSE
 ##  splitting_factor_colors: 120, 240
-##  label_size: 5.5
+##  colors: 
+##  plot_title: 
+##  x_label: 
+##  y_label: 
+##  y.lim: 
+##  label_size: NA
 ##  title_size: 20
 ##  axis_size: 12
 ##  legend_size: 10
